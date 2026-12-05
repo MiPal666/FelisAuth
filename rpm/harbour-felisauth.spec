@@ -1,9 +1,9 @@
 Name:       harbour-felisauth
 Summary:    TOTP 2FA authenticator for Sailfish OS
 Version: 0.1.0
-Release:    3
+Release:    4
 Group:      Qt/Qt
-License:    GPL-3.0-only
+License:    GPL-3.0-only AND ISC
 URL:        https://github.com/kapitaali/harbour-sailauth
 Source0:    %{name}-%{version}.tar.bz2
 
@@ -36,6 +36,11 @@ The multitasking cover does not display account data. No cloud, no tracking.
 %setup -q -n %{name}-%{version}
 
 %build
+# Build the already locally verified libsodium source archive, without network.
+mkdir -p third_party/libsodium-rpm
+tar -xzf third_party/libsodium-1.0.22-stable.tar.gz -C third_party/libsodium-rpm --strip-components=1
+cp third_party/libsodium-rpm/LICENSE LICENSE.libsodium
+(cd third_party/libsodium-rpm && ./configure --disable-shared --enable-static --with-pic && make -j2)
 # Report the actual RPM version and release on the About page.
 export APP_VERSION=%{version}-%{release}
 %qmake5 harbour-felisauth.pro
@@ -52,6 +57,7 @@ rm -rf %{buildroot}
 
 %files
 %license LICENSE
+%license LICENSE.libsodium
 %defattr(-,root,root,-)
 %{_bindir}/harbour-felisauth
 %{_datadir}/harbour-felisauth

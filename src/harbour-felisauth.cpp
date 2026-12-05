@@ -23,6 +23,8 @@
 #include <QFileInfo>
 
 #include <cstdio>
+#include <cstring>
+#include "../tests/vaultselftest.h"
 
 #include "totp.h"
 #include "database.h"
@@ -94,6 +96,10 @@ static void mirrorMessages(QtMsgType type, const QMessageLogContext &context,
 
 int main(int argc, char *argv[])
 {
+    // Run synthetic crypto tests before opening logs, the UI or any database.
+    if (argc == 2 && std::strcmp(argv[1], "--crypto-self-test") == 0)
+        return vaultSelfTest();
+
     qInstallMessageHandler(mirrorMessages);
     openLogFile();
 

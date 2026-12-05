@@ -22,6 +22,11 @@ QT += core gui qml quick sql multimedia dbus
 # Encrypted backup: AES-256-GCM and PBKDF2 come from OpenSSL's libcrypto,
 # which is on the Harbour allowed-library list.
 LIBS += -lcrypto
+# Use the same vendored libsodium source release as FelisNextPassw.
+INCLUDEPATH += $$PWD/third_party/libsodium-rpm/src/libsodium/include
+LIBS += $$PWD/third_party/libsodium-rpm/src/libsodium/.libs/libsodium.a -pthread
+SOURCES += security/pincrypto.cpp security/vaultcrypto.cpp tests/vaultselftest.cpp
+HEADERS += security/pincrypto.h security/vaultcrypto.h tests/vaultselftest.h
 
 SOURCES += \
     src/harbour-felisauth.cpp \

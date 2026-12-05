@@ -28,3 +28,7 @@ META-INF/
 # Generated translation files
 translations/*.qm
 /translations/harbour-felisauth.ts
+
+# Generated vendored-library build tree and extracted license.
+/third_party/libsodium-rpm/
+/LICENSE.libsodium
