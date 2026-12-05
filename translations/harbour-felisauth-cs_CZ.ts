@@ -466,12 +466,12 @@
 <context>
     <name>CoverPage</name>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="23"/>
+        <location filename="../qml/cover/CoverPage.qml" line="28"/>
         <source>Locked</source>
         <translation>Zamčeno</translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="23"/>
+        <location filename="../qml/cover/CoverPage.qml" line="28"/>
         <source>Unlocked</source>
         <translation>Odemčeno</translation>
     </message>
