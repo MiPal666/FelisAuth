@@ -6,6 +6,6 @@ Icon=harbour-felisauth
 Exec=harbour-felisauth
 
 [X-Sailjail]
-Permissions=Audio;Camera;UserDirs
+Permissions=Audio;Camera;UserDirs;Secrets
 OrganizationName=harbour.felisauth
 ApplicationName=harbour-felisauth

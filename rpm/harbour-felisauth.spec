@@ -1,7 +1,7 @@
 Name:       harbour-felisauth
 Summary:    TOTP 2FA authenticator for Sailfish OS
 Version: 0.1.0
-Release:    4
+Release:    6
 Group:      Qt/Qt
 License:    GPL-3.0-only AND ISC
 URL:        https://github.com/kapitaali/harbour-sailauth
@@ -13,9 +13,11 @@ Source0:    %{name}-%{version}.tar.bz2
 # names (allowed list does not contain them), and both are base-image
 # packages — sailfish-browser/jolla-contacts pull in the pickers, lipstick/
 # jolla-notes the SQLite driver — so they are always present anyway.
+Requires:   sailfishsecretsdaemon
 Requires:   sailfishsilica-qt5
 Requires:   qt5-qtdeclarative-import-multimedia
 
+BuildRequires: pkgconfig(sailfishsecrets)
 BuildRequires: pkgconfig(sailfishapp) >= 1.0.2
 BuildRequires: pkgconfig(Qt5Core)
 BuildRequires: pkgconfig(Qt5Gui)

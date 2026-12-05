@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstring>
 #include "../tests/vaultselftest.h"
+#include "../security/secretsprobe.h"
 
 #include "totp.h"
 #include "database.h"
@@ -131,7 +132,9 @@ int main(int argc, char *argv[])
     Backup backup;
     backup.setAccountModel(&model);
 
+    SecretsProbe secretsProbe;
     QQmlContext *context = view->rootContext();
+    context->setContextProperty("secretsProbe", &secretsProbe);
     context->setContextProperty("totp", &totp);
     context->setContextProperty("accountModel", &model);
     context->setContextProperty("filteredAccountModel", &accountFilter);

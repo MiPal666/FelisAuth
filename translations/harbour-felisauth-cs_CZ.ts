@@ -4,68 +4,64 @@
 <context>
     <name>AboutPage</name>
     <message>
-        <location filename="../qml/pages/AboutPage.qml" line="23"/>
+        <location filename="../qml/pages/AboutPage.qml" line="19"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AboutPage.qml" line="49"/>
+        <location filename="../qml/pages/AboutPage.qml" line="40"/>
         <source>Version %1</source>
         <translation>Verze %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AboutPage.qml" line="57"/>
-        <source>A native TOTP 2FA authenticator for Sailfish OS.
-
-• RFC 6238 compliant TOTP codes
-• Scan QR codes to add accounts
-• Import accounts from other authenticators
-• Local storage — no cloud, no tracking
-
-All codes and accounts stay on your device.</source>
-        <translation>Nativní autentizátor TOTP 2FA pro Sailfish OS.
-
-• Kódy TOTP podle RFC 6238
-• Přidávání účtů pomocí QR kódů
-• Import účtů z jiných autentizátorů
-• Místní úložiště — bez cloudu a sledování
-
-Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
+        <location filename="../qml/pages/AboutPage.qml" line="46"/>
+        <source>A native two-factor authenticator for Sailfish OS. Generates time-based codes locally, without cloud services.</source>
+        <translation>Nativní dvoufaktorový autentikátor pro Sailfish OS. Vytváří časové kódy místně, bez cloudových služeb.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AboutPage.qml" line="65"/>
-        <source>Support</source>
-        <translation>Podpora</translation>
+        <location filename="../qml/pages/AboutPage.qml" line="54"/>
+        <source>Created by Michal with the assistance of Klára (AI).</source>
+        <translation>Vytvořil Michal s pomocí Kláry (AI)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AboutPage.qml" line="70"/>
-        <source>We love Open Source software and the Jolla ecosystem. If you want to support me or my work, please leave some tip here:</source>
-        <translation>Máme rádi open source software a ekosystém Jolla. Pokud chcete podpořit mě nebo mou práci, můžete přispět zde:</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="79"/>
-        <source>Leave a tip</source>
-        <translation>Přispět</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="84"/>
-        <source>Source code</source>
-        <translation>Zdrojový kód</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="89"/>
-        <source>View on GitHub</source>
-        <translation>Zobrazit na GitHubu</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="95"/>
-        <source>FelisAuth is free and open source software.</source>
-        <translation>FelisAuth je svobodný software s otevřeným zdrojovým kódem.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="103"/>
+        <location filename="../qml/pages/AboutPage.qml" line="61"/>
         <source>License</source>
         <translation>Licence</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="76"/>
+        <source>Source code</source>
+        <translation>Zdrojové kódy</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="88"/>
+        <source>Felis applications website</source>
+        <translation>Web aplikací Felis</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="93"/>
+        <source>Original project</source>
+        <translation>Původní projekt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="96"/>
+        <source>FelisAuth is an independently developed fork of SailAuth by Teppo Saari (kapitaali). Original authorship and license are preserved.</source>
+        <translation>FelisAuth je samostatně vyvíjený fork aplikace SailAuth od Teppa Saariho (kapitaali). Původní autorství a licence jsou zachovány.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="110"/>
+        <source>SailAuth on GitHub</source>
+        <translation>SailAuth na GitHubu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="116"/>
+        <source>Includes libsodium (ISC license).</source>
+        <translation>Obsahuje libsodium (licence ISC).</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="125"/>
+        <source>Part of the Felis application family</source>
+        <translation>Součást rodiny aplikací Felis</translation>
     </message>
 </context>
 <context>
@@ -703,12 +699,12 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
         <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="116"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="93"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
         <source>About FelisAuth</source>
         <translation>O aplikaci FelisAuth</translation>
     </message>
