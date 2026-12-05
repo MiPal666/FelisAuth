@@ -32,11 +32,11 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void tick();
-    Q_INVOKABLE void addAccount(const QString &issuer, const QString &name,
+    Q_INVOKABLE bool addAccount(const QString &issuer, const QString &name,
                                 const QString &secret, int digits, int period);
-    Q_INVOKABLE void updateAccount(int id, const QString &issuer, const QString &name,
+    Q_INVOKABLE bool updateAccount(int id, const QString &issuer, const QString &name,
                                    const QString &secret, int digits, int period);
-    Q_INVOKABLE void deleteAccount(int id);
+    Q_INVOKABLE bool deleteAccount(int id);
     Q_INVOKABLE QString generateCode(int index);
     Q_INVOKABLE int remainingSeconds(int index);
     Q_INVOKABLE QString getAccountIssuer(int index);

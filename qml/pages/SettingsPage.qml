@@ -84,14 +84,6 @@ Page {
                 wrapMode: Text.WordWrap
             }
 
-            // Development-only entry until the account vault is integrated.
-            SectionHeader { text: "PIN (DEV)" }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "PIN and protected key"
-                onClicked: pageStack.push(Qt.resolvedUrl("PinSetupPage.qml"))
-            }
-
             SectionHeader {
                 text: qsTr("About")
             }

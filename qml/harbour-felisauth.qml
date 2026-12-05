@@ -5,7 +5,7 @@ import "pages"
 ApplicationWindow {
     id: appWindow
 
-    initialPage: Component { MainPage {} }
+    initialPage: Component { PinSetupPage {} }
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
 }

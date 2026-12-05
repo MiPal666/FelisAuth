@@ -1,15 +1,29 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 
-// Development step: validates the key only; the SQLite account store is unchanged.
+// Mandatory entry page. Never push the account page before successful vault opening.
 Page {
     id: page
     allowedOrientations: Orientation.Portrait
     function clearPin() { pin.text = ""; confirm.text = ""; pin.focus = false; confirm.focus = false }
-    onStatusChanged: {
-        if (status === PageStatus.Active && vaultKeyStore.state === "idle" && !vaultKeyStore.busy)
+    property bool entered: false
+    function updatePage() {
+        if (status !== PageStatus.Active || entered) return
+        if (vaultKeyStore.state === "unlocked") {
+            entered = true
+            clearPin()
+            pageStack.replace(Qt.resolvedUrl("MainPage.qml"))
+        } else if (vaultKeyStore.state === "idle" && !vaultKeyStore.busy) {
             vaultKeyStore.load()
-        if (status === PageStatus.Deactivating) { clearPin(); vaultKeyStore.leave() }
+        }
+    }
+    onStatusChanged: {
+        if (status === PageStatus.Active) updatePage()
+        if (status === PageStatus.Deactivating) clearPin()
+    }
+    Connections {
+        target: vaultKeyStore
+        onChanged: page.updatePage()
     }
     Connections {
         target: Qt.application
@@ -23,10 +37,10 @@ Page {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             spacing: Theme.paddingMedium
-            PageHeader { title: "PIN (DEV)"; leftMargin: 0 }
+            PageHeader { title: "FelisAuth"; leftMargin: 0 }
             Label {
                 width: parent.width
-                text: "Development only: verifies PIN and protected key. Accounts are NOT encrypted yet."
+                text: vaultKeyStore.state === "missing" ? qsTr("Create a PIN to protect your accounts.") : qsTr("Unlock your encrypted vault.")
                 color: Theme.secondaryColor
                 wrapMode: Text.WordWrap
             }
@@ -46,7 +60,7 @@ Page {
                 width: parent.width
                 visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
                 enabled: vaultKeyStore.state === "missing" || vaultKeyStore.retrySeconds === 0
-                label: "Six-digit PIN"
+                label: qsTr("Six-digit PIN")
                 placeholderText: label
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
@@ -56,7 +70,7 @@ Page {
                 id: confirm
                 width: parent.width
                 visible: !vaultKeyStore.busy && vaultKeyStore.state === "missing"
-                label: "Repeat PIN"
+                label: qsTr("Repeat PIN")
                 placeholderText: label
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
@@ -65,27 +79,28 @@ Page {
             Label {
                 width: parent.width
                 visible: vaultKeyStore.state === "locked" && vaultKeyStore.retrySeconds > 0
-                text: "Try again in " + vaultKeyStore.retrySeconds + " s"
+                text: qsTr("Try again in %1 s").arg(vaultKeyStore.retrySeconds)
                 color: Theme.secondaryColor
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
-                text: vaultKeyStore.state === "missing" ? "Create PIN" : "Verify PIN"
+                text: vaultKeyStore.state === "missing" ? qsTr("Create PIN") : qsTr("Unlock")
                 enabled: /^[0-9]{6}$/.test(pin.text) && (vaultKeyStore.state === "missing" ? pin.text === confirm.text : vaultKeyStore.retrySeconds === 0)
                 onClicked: {
                     var first = pin.text
                     var second = confirm.text
+                    var creating = vaultKeyStore.state === "missing"
                     page.clearPin()
-                    if (vaultKeyStore.state === "missing") vaultKeyStore.createPin(first, second)
+                    if (creating) vaultKeyStore.createPin(first, second)
                     else vaultKeyStore.verifyPin(first)
                     first = ""; second = ""
                 }
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: !vaultKeyStore.busy && (vaultKeyStore.state === "error" || vaultKeyStore.state === "verified" || vaultKeyStore.state === "idle")
-                text: "Read protected key again"
+                visible: !vaultKeyStore.busy && (vaultKeyStore.state === "error" || vaultKeyStore.state === "idle")
+                text: qsTr("Retry")
                 onClicked: { page.clearPin(); vaultKeyStore.load() }
             }
         }

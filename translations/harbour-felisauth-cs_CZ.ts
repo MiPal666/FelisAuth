@@ -132,14 +132,19 @@
         <translation>Přidat účet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAccountPage.qml" line="120"/>
+        <location filename="../qml/pages/AddAccountPage.qml" line="123"/>
         <source>Account added</source>
         <translation>Účet přidán</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAccountPage.qml" line="142"/>
+        <location filename="../qml/pages/AddAccountPage.qml" line="145"/>
         <source>Could not read that QR code</source>
         <translation>QR kód se nepodařilo přečíst</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddAccountPage.qml" line="120"/>
+        <source>Could not save encrypted vault</source>
+        <translation>Šifrovaný trezor se nepodařilo uložit</translation>
     </message>
 </context>
 <context>
@@ -379,19 +384,72 @@
 <context>
     <name>ConfirmDeletePage</name>
     <message>
-        <location filename="../qml/pages/ConfirmDeletePage.qml" line="20"/>
+        <location filename="../qml/pages/ConfirmDeletePage.qml" line="21"/>
         <source>Delete account?</source>
         <translation>Smazat účet?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ConfirmDeletePage.qml" line="43"/>
+        <location filename="../qml/pages/ConfirmDeletePage.qml" line="52"/>
         <source>Cancel</source>
         <translation>Zrušit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ConfirmDeletePage.qml" line="48"/>
+        <location filename="../qml/pages/ConfirmDeletePage.qml" line="57"/>
         <source>Delete</source>
         <translation>Smazat</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ConfirmDeletePage.qml" line="42"/>
+        <source>Could not save encrypted vault</source>
+        <translation>Šifrovaný trezor se nepodařilo uložit</translation>
+    </message>
+</context>
+<context>
+    <name>Database</name>
+    <message>
+        <location filename="../src/database.cpp" line="191"/>
+        <source>Cannot access the vault directory.</source>
+        <translation>Nelze získat přístup k adresáři trezoru.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="198"/>
+        <source>Legacy database has pending journal files. No data was removed.</source>
+        <translation>Původní databáze obsahuje nedokončené žurnálové soubory. Žádná data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="202"/>
+        <source>Cannot read the legacy database. No data was removed.</source>
+        <translation>Původní databázi nelze načíst. Žádná data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="206"/>
+        <source>Cannot decrypt or validate the vault. No data was removed.</source>
+        <translation>Trezor nelze dešifrovat nebo ověřit. Žádná data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="210"/>
+        <source>The vault file is missing. Nothing was overwritten.</source>
+        <translation>Soubor trezoru chybí. Nic nebylo přepsáno.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="213"/>
+        <source>Vault creation or verification failed. No legacy data was removed.</source>
+        <translation>Vytvoření nebo ověření trezoru selhalo. Původní data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="217"/>
+        <source>Legacy database differs from encrypted vault. No data was removed.</source>
+        <translation>Původní databáze se liší od šifrovaného trezoru. Žádná data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="221"/>
+        <source>Cannot secure the vault files. No legacy data was removed.</source>
+        <translation>Nelze zabezpečit soubory trezoru. Původní data nebyla odstraněna.</translation>
+    </message>
+    <message>
+        <location filename="../src/database.cpp" line="224"/>
+        <source>Cannot remove the verified legacy database. Vault remains locked.</source>
+        <translation>Ověřenou původní databázi nelze odstranit. Trezor zůstává zamčený.</translation>
     </message>
 </context>
 <context>
@@ -447,9 +505,14 @@
         <translation>Uložit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/EditAccountPage.qml" line="99"/>
+        <location filename="../qml/pages/EditAccountPage.qml" line="102"/>
         <source>Changes saved</source>
         <translation>Změny uloženy</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/EditAccountPage.qml" line="99"/>
+        <source>Could not save encrypted vault</source>
+        <translation>Šifrovaný trezor se nepodařilo uložit</translation>
     </message>
 </context>
 <context>
@@ -608,6 +671,49 @@
     </message>
 </context>
 <context>
+    <name>PinSetupPage</name>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="43"/>
+        <source>Create a PIN to protect your accounts.</source>
+        <translation>Vytvořte PIN pro ochranu svých účtů.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="43"/>
+        <source>Unlock your encrypted vault.</source>
+        <translation>Odemkněte šifrovaný trezor.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="63"/>
+        <source>Six-digit PIN</source>
+        <translation>Šestimístný PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="73"/>
+        <source>Repeat PIN</source>
+        <translation>Zopakujte PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="82"/>
+        <source>Try again in %1 s</source>
+        <translation>Zkuste to znovu za %1 s</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="88"/>
+        <source>Create PIN</source>
+        <translation>Vytvořit PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="88"/>
+        <source>Unlock</source>
+        <translation>Odemknout</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="103"/>
+        <source>Retry</source>
+        <translation>Zkusit znovu</translation>
+    </message>
+</context>
+<context>
     <name>ScanPage</name>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="43"/>
@@ -699,14 +805,74 @@
         <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="96"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="101"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="93"/>
         <source>About FelisAuth</source>
         <translation>O aplikaci FelisAuth</translation>
+    </message>
+</context>
+<context>
+    <name>VaultKeyStore</name>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="93"/>
+        <source>Reading protected key...</source>
+        <translation>Načítání chráněného klíče…</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="110"/>
+        <source>Stored key is invalid or read-back differs. Nothing will be overwritten.</source>
+        <translation>Uložený klíč je neplatný nebo se kontrolní načtení neshoduje. Nic nebude přepsáno.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="114"/>
+        <location filename="../security/vaultkeystore.cpp" line="200"/>
+        <source>Cannot reset PIN attempt limit.</source>
+        <translation>Nelze obnovit počítadlo pokusů o zadání PINu.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="119"/>
+        <source>Enter your PIN.</source>
+        <translation>Zadejte PIN.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="125"/>
+        <source>Protected key is missing. Existing vault will not be overwritten.</source>
+        <translation>Chráněný klíč chybí. Existující trezor nebude přepsán.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="127"/>
+        <source>Create your PIN.</source>
+        <translation>Vytvořte si PIN.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="138"/>
+        <source>Enter two matching six-digit PINs.</source>
+        <translation>Zadejte dva shodné šestimístné PINy.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="155"/>
+        <source>Key protection failed. No key stored.</source>
+        <translation>Ochrana klíče selhala. Klíč nebyl uložen.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="162"/>
+        <source>Storing protected key...</source>
+        <translation>Ukládání chráněného klíče…</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="188"/>
+        <location filename="../security/vaultkeystore.cpp" line="212"/>
+        <source>Cannot persist PIN attempt limit.</source>
+        <translation>Nelze uložit omezení počtu pokusů o zadání PINu.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="214"/>
+        <source>Incorrect PIN or damaged protected key.</source>
+        <translation>Nesprávný PIN nebo poškozený chráněný klíč.</translation>
     </message>
 </context>
 </TS>

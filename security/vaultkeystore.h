@@ -6,8 +6,11 @@
 #include <QSettings>
 #include <QTimer>
 #include <Secrets/secretmanager.h>
+#include "vaultcrypto.h"
 
-// Owns only the PIN-protected key envelope. No account data is touched.
+class Database;
+
+// Releases the protected key only to the encrypted account store.
 class VaultKeyStore : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString state READ state NOTIFY changed)
@@ -15,7 +18,7 @@ class VaultKeyStore : public QObject {
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(int retrySeconds READ retrySeconds NOTIFY changed)
 public:
-    explicit VaultKeyStore(QObject *parent = nullptr);
+    explicit VaultKeyStore(Database *db, QObject *parent = nullptr);
     ~VaultKeyStore() override;
     QString state() const { return m_state; }
     QString message() const { return m_message; }
@@ -31,10 +34,13 @@ private:
     void finish(const QString &state, const QString &message);
     void readStored(bool verifyWrite);
     bool persistAttempts(int failures, qint64 deadline);
+    Database *m_db;
     Sailfish::Secrets::SecretManager m_manager;
     QSettings m_attempts;
     QTimer m_timer;
     QByteArray m_blob;
+    FaVault::Key m_pendingKey{};
+    bool m_hasPendingKey = false;
     QString m_state = QStringLiteral("idle");
     QString m_message;
     bool m_busy = false;

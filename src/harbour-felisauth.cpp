@@ -24,6 +24,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <sys/stat.h>
 #include "../tests/vaultselftest.h"
 #include "../security/vaultkeystore.h"
 
@@ -101,6 +102,7 @@ int main(int argc, char *argv[])
     if (argc == 2 && std::strcmp(argv[1], "--crypto-self-test") == 0)
         return vaultSelfTest();
 
+    ::umask(0077);
     qInstallMessageHandler(mirrorMessages);
     openLogFile();
 
@@ -113,7 +115,8 @@ int main(int argc, char *argv[])
 
     Database db;
     if (!db.initialize()) {
-        qWarning() << "Failed to initialize database";
+        qWarning() << "Failed to initialize private vault directory";
+        return 1;
     }
 
     AccountModel model(&db);
@@ -132,7 +135,7 @@ int main(int argc, char *argv[])
     Backup backup;
     backup.setAccountModel(&model);
 
-    VaultKeyStore vaultKeyStore;
+    VaultKeyStore vaultKeyStore(&db);
     QQmlContext *context = view->rootContext();
     context->setContextProperty("vaultKeyStore", &vaultKeyStore);
     context->setContextProperty("totp", &totp);

@@ -91,11 +91,14 @@ Page {
                 onClicked: {
                     var digits = parseInt(digitsField.text) || 6
                     var period = parseInt(periodField.text) || 30
-                    accountModel.updateAccount(editPage.accountId,
+                    if (!accountModel.updateAccount(editPage.accountId,
                                                issuerField.text.trim(),
                                                nameField.text.trim(),
                                                secretField.text.trim(),
-                                               digits, period)
+                                               digits, period)) {
+                        toast.show(qsTr("Could not save encrypted vault"))
+                        return
+                    }
                     toast.show(qsTr("Changes saved"))
                     pageStack.pop()
                 }

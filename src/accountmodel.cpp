@@ -4,6 +4,7 @@
 AccountModel::AccountModel(Database *db, QObject *parent)
     : QAbstractListModel(parent), m_db(db)
 {
+    connect(m_db, &Database::availabilityChanged, this, &AccountModel::refresh);
     refresh();
 }
 
@@ -82,27 +83,33 @@ void AccountModel::tick()
                      QVector<int>() << CodeRole << RemainingRole);
 }
 
-void AccountModel::addAccount(const QString &issuer, const QString &name,
+bool AccountModel::addAccount(const QString &issuer, const QString &name,
                                const QString &secret, int digits, int period)
 {
     if (m_db->addAccount(issuer, name, secret, digits, period)) {
         refresh();
+        return true;
     }
+    return false;
 }
 
-void AccountModel::updateAccount(int id, const QString &issuer, const QString &name,
+bool AccountModel::updateAccount(int id, const QString &issuer, const QString &name,
                                   const QString &secret, int digits, int period)
 {
     if (m_db->updateAccount(id, issuer, name, secret, digits, period)) {
         refresh();
+        return true;
     }
+    return false;
 }
 
-void AccountModel::deleteAccount(int id)
+bool AccountModel::deleteAccount(int id)
 {
     if (m_db->deleteAccount(id)) {
         refresh();
+        return true;
     }
+    return false;
 }
 
 QString AccountModel::generateCode(int index)

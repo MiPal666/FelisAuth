@@ -1,6 +1,7 @@
 #include "vaultkeystore.h"
 #include "pincrypto.h"
 #include "vaultcrypto.h"
+#include "../src/database.h"
 #include <Secrets/secret.h>
 #include <Secrets/storesecretrequest.h>
 #include <Secrets/storedsecretrequest.h>
@@ -41,8 +42,8 @@ QString errorText(const Result &result) {
 }
 }
 
-VaultKeyStore::VaultKeyStore(QObject *parent)
-    : QObject(parent), m_attempts(attemptsPath(), QSettings::IniFormat) {
+VaultKeyStore::VaultKeyStore(Database *db, QObject *parent)
+    : QObject(parent), m_db(db), m_attempts(attemptsPath(), QSettings::IniFormat) {
     m_failures = qBound(0, m_attempts.value(QStringLiteral("failures"), 0).toInt(), 6);
     m_deadline = qMax(qint64(0), m_attempts.value(QStringLiteral("deadline"), 0).toLongLong());
     // Avoid a very long lockout after a system clock correction.
@@ -54,7 +55,7 @@ VaultKeyStore::VaultKeyStore(QObject *parent)
     });
     if (retrySeconds()) m_timer.start();
 }
-VaultKeyStore::~VaultKeyStore() { wipe(m_blob); }
+VaultKeyStore::~VaultKeyStore() { wipe(m_blob); FaVault::wipe(m_pendingKey); }
 int VaultKeyStore::retrySeconds() const {
     const qint64 left = m_deadline - QDateTime::currentMSecsSinceEpoch();
     return left > 0 ? int(qMin(qint64(60), (left + 999) / 1000)) : 0;
@@ -71,6 +72,8 @@ bool VaultKeyStore::persistAttempts(int failures, qint64 deadline) {
 }
 void VaultKeyStore::finish(const QString &state, const QString &message) {
     m_busy = false;
+    FaVault::wipe(m_pendingKey);
+    m_hasPendingKey = false;
     if (m_abandoned || state != QStringLiteral("locked")) wipe(m_blob);
     m_state = m_abandoned ? QStringLiteral("idle") : state;
     m_message = m_abandoned ? QString() : message;
@@ -78,16 +81,16 @@ void VaultKeyStore::finish(const QString &state, const QString &message) {
     emit changed();
 }
 void VaultKeyStore::leave() {
-    if (m_busy) { m_abandoned = true; wipe(m_blob); return; }
+    if (m_busy) { m_abandoned = true; wipe(m_blob); FaVault::wipe(m_pendingKey); m_hasPendingKey = false; return; }
     finish(QStringLiteral("idle"), QString());
 }
 void VaultKeyStore::load() {
-    if (m_busy) return;
+    if (m_busy || m_state == QStringLiteral("unlocked")) return;
     wipe(m_blob);
     m_abandoned = false;
     m_busy = true;
     m_state = QStringLiteral("idle");
-    m_message = QStringLiteral("Reading protected key...");
+    m_message = tr("Reading protected key...");
     emit changed();
     readStored(false);
 }
@@ -104,16 +107,24 @@ void VaultKeyStore::readStored(bool verifyWrite) {
         } else if (result.code() == Result::Succeeded) {
             QByteArray blob = r->secret().data();
             if (!validBlob(blob) || (verifyWrite && blob != m_blob)) {
-                finish(QStringLiteral("error"), QStringLiteral("Stored key is invalid or read-back differs. Nothing will be overwritten."));
+                finish(QStringLiteral("error"), tr("Stored key is invalid or read-back differs. Nothing will be overwritten."));
+            } else if (verifyWrite && m_hasPendingKey) {
+                QString error;
+                const bool opened = persistAttempts(0, 0) && m_db->unlock(m_pendingKey, error);
+                if (!opened && error.isEmpty()) error = tr("Cannot reset PIN attempt limit.");
+                finish(opened ? QStringLiteral("unlocked") : QStringLiteral("error"), error);
             } else {
                 wipe(m_blob);
                 m_blob = blob;
-                finish(QStringLiteral("locked"), verifyWrite ? QStringLiteral("Key stored and verified. Enter your PIN.") : QStringLiteral("Enter your PIN."));
+                finish(QStringLiteral("locked"), tr("Enter your PIN."));
             }
             // Qt and the Secrets service may still hold their own copies.
             wipe(blob);
         } else if (!verifyWrite && result.errorCode() == Result::InvalidSecretError) {
-            finish(QStringLiteral("missing"), QStringLiteral("No protected key. Create a test PIN."));
+            if (m_db->hasVault())
+                finish(QStringLiteral("error"), tr("Protected key is missing. Existing vault will not be overwritten."));
+            else
+                finish(QStringLiteral("missing"), tr("Create your PIN."));
         } else {
             finish(QStringLiteral("error"), errorText(result));
         }
@@ -122,9 +133,9 @@ void VaultKeyStore::readStored(bool verifyWrite) {
     r->startRequest();
 }
 void VaultKeyStore::createPin(const QString &pin, const QString &confirmation) {
-    if (m_busy || m_state != QStringLiteral("missing")) return;
+    if (m_busy || m_state != QStringLiteral("missing") || m_db->hasVault()) return;
     if (!validPin(pin) || pin != confirmation) {
-        m_message = QStringLiteral("Enter two matching six-digit PINs."); emit changed(); return;
+        m_message = tr("Enter two matching six-digit PINs."); emit changed(); return;
     }
     FaVault::Key key{};
     FnpPin::Pepper pepper{};
@@ -136,18 +147,19 @@ void VaultKeyStore::createPin(const QString &pin, const QString &confirmation) {
         raw.assign(key.begin(), key.end());
         ok = FnpPin::seal(password, pepper, raw, wrapped);
     }
+    if (ok) { m_pendingKey = key; m_hasPendingKey = true; }
     FaVault::wipe(key); FnpPin::wipe(raw);
     sodium_memzero(&password[0], password.size()); wipe(digits);
     if (!ok) {
         FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
-        finish(QStringLiteral("error"), QStringLiteral("Key protection failed. No key stored.")); return;
+        finish(QStringLiteral("error"), tr("Key protection failed. No key stored.")); return;
     }
     m_blob = magic;
     m_blob.append(reinterpret_cast<const char *>(pepper.data()), int(pepper.size()));
     m_blob.append(reinterpret_cast<const char *>(wrapped.data()), int(wrapped.size()));
     FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
     m_busy = true;
-    m_message = QStringLiteral("Storing protected key..."); emit changed();
+    m_message = tr("Storing protected key..."); emit changed();
     auto *r = new StoreSecretRequest(this);
     r->setManager(&m_manager);
     Secret s(keyId()); s.setType(Secret::TypeBlob); s.setData(m_blob);
@@ -173,7 +185,7 @@ void VaultKeyStore::verifyPin(const QString &pin) {
     const int failures = qMin(6, m_failures + 1);
     const int delay = qMin(60, 1 << failures);
     if (!persistAttempts(failures, QDateTime::currentMSecsSinceEpoch() + delay * 1000LL)) {
-        finish(QStringLiteral("error"), QStringLiteral("Cannot persist PIN attempt limit.")); return;
+        finish(QStringLiteral("error"), tr("Cannot persist PIN attempt limit.")); return;
     }
     FnpPin::Pepper pepper{};
     const auto *data = reinterpret_cast<const unsigned char *>(m_blob.constData());
@@ -183,15 +195,22 @@ void VaultKeyStore::verifyPin(const QString &pin) {
     std::string password(digits.constData(), size_t(digits.size()));
     const bool ok = FnpPin::open(password, pepper, wrapped, raw) && raw.size() == FaVault::Key{}.size();
     sodium_memzero(&password[0], password.size()); wipe(digits);
-    FnpPin::wipe(pepper); FnpPin::wipe(wrapped); FnpPin::wipe(raw);
+    FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
     if (ok) {
-        if (!persistAttempts(0, 0)) { finish(QStringLiteral("error"), QStringLiteral("Cannot reset PIN attempt limit.")); return; }
-        finish(QStringLiteral("verified"), QStringLiteral("PIN verified. Vault key recovered and cleared from memory."));
+        if (!persistAttempts(0, 0)) { FnpPin::wipe(raw); finish(QStringLiteral("error"), tr("Cannot reset PIN attempt limit.")); return; }
+        FaVault::Key key{};
+        std::copy(raw.begin(), raw.end(), key.begin());
+        FnpPin::wipe(raw);
+        QString error;
+        const bool opened = m_db->unlock(key, error);
+        FaVault::wipe(key);
+        finish(opened ? QStringLiteral("unlocked") : QStringLiteral("error"), error);
     } else {
+        FnpPin::wipe(raw);
         // Start the full delay after the (potentially slow) key derivation.
         if (!persistAttempts(failures, QDateTime::currentMSecsSinceEpoch() + delay * 1000LL)) {
-            finish(QStringLiteral("error"), QStringLiteral("Cannot persist PIN attempt limit.")); return;
+            finish(QStringLiteral("error"), tr("Cannot persist PIN attempt limit.")); return;
         }
-        m_message = QStringLiteral("Incorrect PIN or damaged protected key."); emit changed();
+        m_message = tr("Incorrect PIN or damaged protected key."); emit changed();
     }
 }

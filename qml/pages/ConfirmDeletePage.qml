@@ -4,6 +4,7 @@ import Sailfish.Silica 1.0
 Page {
     id: confirmPage
 
+    property bool deleteFailed: false
     property int accountId: 0
     property string issuer: ""
     property string name: ""
@@ -35,6 +36,14 @@ Page {
             wrapMode: Text.WordWrap
         }
 
+        Label {
+            width: parent.width
+            visible: confirmPage.deleteFailed
+            text: qsTr("Could not save encrypted vault")
+            color: Theme.errorColor
+            wrapMode: Text.WordWrap
+        }
+
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.paddingLarge
@@ -47,8 +56,8 @@ Page {
             Button {
                 text: qsTr("Delete")
                 onClicked: {
-                    accountModel.deleteAccount(confirmPage.accountId)
-                    pageStack.pop()
+                    if (accountModel.deleteAccount(confirmPage.accountId)) pageStack.pop()
+                    else confirmPage.deleteFailed = true
                 }
             }
         }

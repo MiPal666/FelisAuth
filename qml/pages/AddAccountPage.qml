@@ -113,10 +113,13 @@ Page {
                 onClicked: {
                     var digits = parseInt(digitsField.text) || 6
                     var period = parseInt(periodField.text) || 30
-                    accountModel.addAccount(issuerField.text.trim(),
+                    if (!accountModel.addAccount(issuerField.text.trim(),
                                             nameField.text.trim(),
                                             secretField.text.trim(),
-                                            digits, period)
+                                            digits, period)) {
+                        toast.show(qsTr("Could not save encrypted vault"))
+                        return
+                    }
                     toast.show(qsTr("Account added"))
                     pageStack.pop()
                 }
