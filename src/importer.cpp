@@ -2,7 +2,6 @@
 #include "database.h"
 #include "totp.h"
 #include <QFile>
-#include <QTextStream>
 #include <QUrlQuery>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -10,7 +9,6 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QVariantMap>
-#include <QDebug>
 #include <QRegExp>
 #include <QSet>
 
@@ -21,19 +19,39 @@ namespace {
 int intValue(const QJsonObject &object, const char *key, int fallback)
 {
     const QJsonValue value = object.value(QLatin1String(key));
-    if (value.isDouble()) return value.toInt();
+    if (!object.contains(QLatin1String(key))) return fallback;
+    if (value.isDouble()) {
+        const int parsed = value.toInt(-1);
+        return value.toDouble() == double(parsed) ? parsed : -1;
+    }
     if (value.isString()) {
         bool ok = false;
         const int parsed = value.toString().toInt(&ok);
         if (ok) return parsed;
     }
-    return fallback;
+    return -1; // Explicit malformed value is not a missing value.
 }
 
 QString stringValue(const QJsonObject &object, const char *key)
 {
     const QJsonValue value = object.value(QLatin1String(key));
     return value.isString() ? value.toString().trimmed() : QString();
+}
+
+// A present type/algorithm must be a nonempty string, not an implicit default.
+QString parameter(const QJsonObject &object, const char *key)
+{
+    if (!object.contains(QLatin1String(key))) return QString();
+    const QString text = stringValue(object, key);
+    return text.isEmpty() ? QStringLiteral("invalid") : text;
+}
+QString algorithmValue(const QJsonObject &object)
+{
+    const QString a = parameter(object, "algorithm");
+    const QString b = parameter(object, "algo");
+    if (!a.isEmpty() && !b.isEmpty() && a.compare(b, Qt::CaseInsensitive) != 0)
+        return QStringLiteral("invalid");
+    return a.isEmpty() ? b : a;
 }
 
 // Does this object describe an account, as opposed to a container that merely
@@ -56,6 +74,7 @@ QString normaliseSecret(const QString &secret)
     normalised.remove('=');
     normalised.remove(' ');
     normalised.remove('-');
+    normalised.remove('\t');
     return normalised;
 }
 
@@ -68,15 +87,17 @@ Importer::Importer(Database *db, QObject *parent)
 
 QVariantList Importer::parseFile(const QString &filePath)
 {
+    m_skipped = 0;
+    const qint64 limit = 16 * 1024 * 1024;
     QFile file(filePath);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qDebug() << "Failed to open file:" << filePath;
+    if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > limit)
         return QVariantList();
-    }
-
-    QTextStream stream(&file);
-    QString content = stream.readAll();
-    file.close();
+    const QByteArray bytes = file.read(limit + 1);
+    if (file.error() != QFile::NoError || !file.atEnd() || bytes.size() > limit)
+        return QVariantList();
+    QString content = QString::fromUtf8(bytes);
+    if (content.contains(QChar(0xFFFD))) return QVariantList();
+    if (content.startsWith(QChar(0xFEFF))) content.remove(0, 1);
 
     // Exports come in two shapes: one otpauth:// URI per line, or a JSON
     // document (Aegis, andOTP, GNOME Authenticator, FreeOTP). Decide on the
@@ -88,7 +109,7 @@ QVariantList Importer::parseFile(const QString &filePath)
         // Fall back to the line parser: a plain-text list may open with "["
         // without being JSON, and a JSON file that yields nothing (for
         // instance an encrypted Aegis backup) loses nothing by trying.
-        return fromJson.isEmpty() ? parseText(content) : fromJson;
+        return fromJson.isEmpty() && !m_skipped ? parseText(content) : fromJson;
     }
 
     return parseText(content);
@@ -96,7 +117,9 @@ QVariantList Importer::parseFile(const QString &filePath)
 
 QVariantList Importer::parseText(const QString &text)
 {
+    m_skipped = 0;
     QVariantList accounts;
+    if (text.size() > 16 * 1024 * 1024) return accounts;
     // QString::SkipEmptyParts, not Qt::SkipEmptyParts: the latter only
     // exists since Qt 5.14 and Sailfish OS still ships Qt 5.6.
     QStringList lines = text.split('\n', QString::SkipEmptyParts);
@@ -125,22 +148,20 @@ void Importer::appendUri(QVariantList &accounts, const QString &uri) const
     if (!trimmed.startsWith("otpauth://", Qt::CaseInsensitive)) return;
 
     const ImportAccount acct = parseOtpAuthUri(trimmed);
-    if (acct.secret.isEmpty()) return;
+    if (acct.secret.isEmpty()) { ++m_skipped; return; }
 
     const QVariantMap entry = makeAccount(acct.issuer, acct.name, acct.secret,
                                           QStringLiteral("totp"), QString(),
                                           acct.digits, acct.period);
     if (!entry.isEmpty()) accounts.append(entry);
+    else ++m_skipped;
 }
 
 QVariantList Importer::parseJson(const QString &json)
 {
     QJsonParseError error;
     const QJsonDocument doc = QJsonDocument::fromJson(json.toUtf8(), &error);
-    if (error.error != QJsonParseError::NoError) {
-        qDebug() << "Invalid JSON:" << error.errorString();
-        return QVariantList();
-    }
+    if (error.error != QJsonParseError::NoError) return QVariantList();
 
     QVariantList accounts;
     collect(doc.isArray() ? QJsonValue(doc.array()) : QJsonValue(doc.object()), accounts);
@@ -181,6 +202,7 @@ void Importer::collect(const QJsonValue &value, QVariantList &accounts) const
         // The object is consumed either way: an entry rejected by
         // makeAccount() must not be revisited by the walk below.
         if (!entry.isEmpty()) accounts.append(entry);
+        else ++m_skipped;
         return;
     }
 
@@ -203,8 +225,8 @@ QVariantMap Importer::entryFromObject(const QJsonObject &object) const
             return makeAccount(stringValue(object, "issuer"),
                                stringValue(object, "name"),
                                secret,
-                               stringValue(object, "type"),
-                               stringValue(info, "algo"),
+                               parameter(object, "type"),
+                               algorithmValue(info),
                                intValue(info, "digits", 6),
                                intValue(info, "period", 30));
         }
@@ -213,13 +235,12 @@ QVariantMap Importer::entryFromObject(const QJsonObject &object) const
     // andOTP and friends: one flat object per account.
     const QString secret = stringValue(object, "secret");
     if (!secret.isEmpty()) {
-        QString algorithm = stringValue(object, "algorithm");
-        if (algorithm.isEmpty()) algorithm = stringValue(object, "algo");
+        const QString algorithm = algorithmValue(object);
 
         return makeAccount(stringValue(object, "issuer"),
                            stringValue(object, "label"),
                            secret,
-                           stringValue(object, "type"),
+                           parameter(object, "type"),
                            algorithm,
                            intValue(object, "digits", 6),
                            intValue(object, "period", 30));
@@ -240,6 +261,7 @@ QVariantMap Importer::makeAccount(const QString &issuer, const QString &name,
     if (!algorithm.isEmpty() && algorithm.compare(QLatin1String("SHA1"), Qt::CaseInsensitive) != 0)
         return QVariantMap();
 
+    if ((digits != 6 && digits != 8) || period < 5 || period > 300) return QVariantMap();
     Totp totp;
     const QString normalisedSecret = normaliseSecret(secret);
     if (!totp.validateSecret(normalisedSecret)) return QVariantMap();
@@ -259,10 +281,8 @@ QVariantMap Importer::makeAccount(const QString &issuer, const QString &name,
     entry["issuer"] = cleanIssuer;
     entry["name"] = cleanName;
     entry["secret"] = normalisedSecret;
-    // Totp::generateCode() only ever emits 6 or 8 digits; store what it will
-    // actually produce rather than an unsupported value.
-    entry["digits"] = (digits == 8) ? 8 : 6;
-    entry["period"] = (period > 0) ? period : 30;
+    entry["digits"] = digits;
+    entry["period"] = period;
     return entry;
 }
 
@@ -272,7 +292,7 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
     result.digits = 6;
     result.period = 30;
 
-    if (!uri.startsWith("otpauth://")) return result;
+    if (!uri.startsWith("otpauth://", Qt::CaseInsensitive)) return result;
 
     QString rest = uri.mid(10); // Remove "otpauth://"
 
@@ -282,7 +302,7 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
 
     QString type = rest.left(slashIdx).toLower();
     if (type != "totp") {
-        qDebug() << "Unsupported OTP type:" << type;
+
         return result;
     }
 
@@ -308,6 +328,14 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
 
     // Parse query parameters
     QUrlQuery urlQuery(query);
+    QSet<QString> seen;
+    for (const auto &item : urlQuery.queryItems(QUrl::FullyDecoded)) {
+        const QString key = item.first.toLower();
+        if (seen.contains(key) || (key != item.first &&
+                (key == "secret" || key == "algorithm" || key == "digits" || key == "period" || key == "issuer")))
+            return result;
+        seen.insert(key);
+    }
 
     const QString algorithm = urlQuery.queryItemValue("algorithm");
     if (urlQuery.hasQueryItem("algorithm") && algorithm.compare("SHA1", Qt::CaseInsensitive) != 0)
@@ -322,7 +350,7 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
     }
 
     QString digitsStr = urlQuery.queryItemValue("digits");
-    if (!digitsStr.isEmpty()) {
+    if (urlQuery.hasQueryItem("digits")) {
         bool ok;
         int d = digitsStr.toInt(&ok);
         if (!ok || (d != 6 && d != 8)) { result.secret.clear(); return result; }
@@ -330,7 +358,7 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
     }
 
     QString periodStr = urlQuery.queryItemValue("period");
-    if (!periodStr.isEmpty()) {
+    if (urlQuery.hasQueryItem("period")) {
         bool ok;
         int p = periodStr.toInt(&ok);
         if (!ok || p < 5 || p > 300) { result.secret.clear(); return result; }
@@ -421,6 +449,5 @@ int Importer::importAccounts(const QVariantList &accounts)
         }
     }
 
-    qDebug() << "Imported" << imported << "of" << accounts.count() << "accounts";
     return imported;
 }

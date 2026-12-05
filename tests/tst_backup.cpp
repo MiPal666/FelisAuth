@@ -10,7 +10,7 @@
  * Covers the encrypted round trip, wrong passphrase, tampered ciphertext,
  * tampered KDF iteration count (the envelope header is GCM additional
  * authenticated data — this is the check that proves a KDF downgrade
- * attempt fails authentication), garbage envelopes, empty input, clamping
+ * attempt fails authentication), garbage envelopes, empty input, rejection
  * of hostile digit/period values and the owner-only file mode, plus the
  * plain-text otpauth export: exact line shape, percent-encoding of the
  * label, secret normalisation, omitted issuer and empty input.
@@ -196,23 +196,22 @@ int main()
         junk.close();
     }
     expectStr("plain text rejected", Backup::readBackup(junkPath, "x")
-              .value("error").toString(), "Not a SailAuth backup file");
+              .value("error").toString(), "Not a FelisAuth backup file");
     expectBool("missing file message",
                Backup::readBackup(path + ".nope", "x").value("error")
                        .toString().startsWith("Cannot read "), true);
 
-    // --- hostile digits/period are clamped rather than stored ---
+    // --- hostile digits/period are rejected rather than changed ---
     {
         QVariantList odd;
         odd.append(account("Odd", "o", "JBSWY3DPEHPK3PXP", 99, 1));
         const QString oddPath = dir.path() + "/odd.enc";
         expectStr("odd values written", Backup::writeBackup(oddPath, "x", odd), QString());
         const QVariantMap result = Backup::readBackup(oddPath, "x");
-        expectBool("odd values readable", result.value("ok").toBool(), true);
+        expectBool("odd values rejected", result.value("ok").toBool(), false);
+        expectInt("invalid count", result.value("skipped").toInt(), 1);
         expectBool("strict restore rejects unsupported values", Backup::readBackup(oddPath, "x", true).value("ok").toBool(), false);
-        const QVariantMap entry = result.value("accounts").toList().value(0).toMap();
-        expectInt("digits clamped", entry.value("digits").toInt(), 6);
-        expectInt("period clamped", entry.value("period").toInt(), 30);
+
     }
 
     // --- plain-text export: one otpauth:// URI per line ---

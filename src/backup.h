@@ -18,15 +18,15 @@ class AccountModel;
  * (format, version, iterations, salt, IV) are fed in as GCM additional
  * authenticated data, which is what makes a tampered KDF iteration count
  * detectable. The file itself is a plain JSON envelope with base64
- * salt/IV/tag/ciphertext, named SailAuth-backup-<stamp>.enc.
+ * salt/IV/tag/ciphertext, named FelisAuth-backup-<stamp>.enc.
  *
  * The plain-text export writes one otpauth:// URI per line, named
- * SailAuth-export-<stamp>.txt — the format GNOME Authenticator restores
+ * FelisAuth-export-<stamp>.txt — the format GNOME Authenticator restores
  * under "Authenticator" (FreeOTP+ compatible, text/plain) and other
  * authenticator apps read directly. It carries no protection beyond the
  * device, and the page that writes it says so.
  *
- * Both land in ~/Documents with owner-only permissions.
+ * Documents is the default export directory; exports use owner-only permissions.
  *
  * All crypto primitives come from OpenSSL's libcrypto (libcrypto.so.3),
  * which the Harbour allowed-library list explicitly permits. The
@@ -42,23 +42,12 @@ public:
 
     void setAccountModel(AccountModel *model);
 
-    // Target path for the next export: ~/Documents/SailAuth-backup-<stamp>.enc
-    Q_INVOKABLE QString defaultBackupPath() const;
     Q_INVOKABLE QString accountUri(int id) const;
-
-    // Target path for the next plain-text export:
-    // ~/Documents/SailAuth-export-<stamp>.txt
-    Q_INVOKABLE QString defaultTextExportPath() const;
 
     // Explicit purpose and format; backups always use the full account list.
     Q_INVOKABLE QString transferPath(bool encrypted, bool complete) const;
     Q_INVOKABLE QString saveExport(const QString &filePath, const QString &passphrase,
                                    bool encrypted, bool allAccounts, const QVariantList &ids);
-
-    // "" on success, otherwise a message fit for the UI.
-    Q_INVOKABLE QString saveBackup(const QString &filePath,
-                                   const QString &passphrase);
-    Q_INVOKABLE QString saveTextExport(const QString &filePath);
 
     // { "ok": bool, "error": string, "accounts": [ {issuer, name, secret,
     // digits, period}, ... ] } — "accounts" is only meaningful when ok.

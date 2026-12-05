@@ -8,11 +8,7 @@
  * decoded() and lets the next image through. One decode in flight at a time
  * keeps things cheap.
  *
- * Diagnostics go to stderr with fprintf: Sailfish's QtBuild routes qWarning
- * to the system journal (libQt5Core links sd_journal_send), which an
- * unprivileged app process cannot read back — stderr is what the debug
- * launch recipe captures. Every line is timestamped because the interesting
- * question is always "how long did the capture take".
+ * No decoded payloads or capture paths are logged.
  */
 
 #include "qrfilter.h"
@@ -30,6 +26,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <sodium.h>
 #include <QImageReader>
 #include <QSize>
@@ -38,9 +35,9 @@
 #include <QVariant>
 
 #include <sys/syscall.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
-#include <cstdio>
 #include <cstring>
 
 namespace {
@@ -81,13 +78,22 @@ int createFrameFd()
 #endif
 }
 
-const char *timestamp()
+QString privateScanDirectory()
 {
-    static char buffer[16];
-    const QByteArray now = QTime::currentTime().toString(QLatin1String("hh:mm:ss.zzz")).toLatin1();
-    std::memcpy(buffer, now.constData(), size_t(now.size()));
-    buffer[now.size()] = '\0';
-    return buffer;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (dir.isEmpty() || !QDir().mkpath(dir)) return QString();
+    const QFileInfo info(dir);
+    if (info.isSymLink() || !info.isDir() ||
+            ::chmod(QFile::encodeName(dir).constData(), 0700) != 0) return QString();
+    return dir;
+}
+void sweepCaptures(const QString &dir)
+{
+    if (dir.isEmpty()) return;
+    QDir cache(dir);
+    const auto stale = cache.entryList(QStringList() << QStringLiteral("scan.jpg")
+                         << QStringLiteral("felisauth-scan-*.jpg"), QDir::Files | QDir::Hidden);
+    for (const QString &file : stale) cache.remove(file);
 }
 
 } // namespace
@@ -96,11 +102,11 @@ QrFilter::QrFilter(QObject *parent)
     : QObject(parent)
     , m_resolutionDone(false)
     , m_busy(0)
-    , m_frames(0)
     , m_width(0)
     , m_height(0)
     , m_fd(-1)
 {
+    sweepCaptures(privateScanDirectory());
 }
 
 QrFilter::~QrFilter()
@@ -112,18 +118,10 @@ QrFilter::~QrFilter()
 
 void QrFilter::attachCamera(QObject *qmlCamera)
 {
-    if (!qmlCamera) {
-        std::fprintf(stderr, "[%s] QR attach: no camera object\n", timestamp());
-        std::fflush(stderr);
-        return;
-    }
+    if (!qmlCamera) return;
 
     QObject *capture = qmlCamera->property("imageCapture").value<QObject *>();
-    if (!capture) {
-        std::fprintf(stderr, "[%s] QR attach: camera has no imageCapture group\n", timestamp());
-        std::fflush(stderr);
-        return;
-    }
+    if (!capture) return;
 
     cancel();
     m_enabled = true;
@@ -135,35 +133,13 @@ void QrFilter::attachCamera(QObject *qmlCamera)
     // handed to every capture via captureToLocation(), read back through
     // imageSaved and deleted by submitImageFile(). Sweeping the old file
     // here also cleans up after a crash mid-scan.
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-    if (dir.isEmpty())
-        dir = QDir::tempPath() + QLatin1String("/harbour-felisauth");
-    QDir().mkpath(dir);
-    // Clean abandoned private captures from previous runs.
-    QDir cache(dir);
-    const auto stale = cache.entryList(QStringList() << QStringLiteral("scan.jpg") << QStringLiteral("felisauth-scan-*.jpg"), QDir::Files);
-    for (const QString &file : stale) cache.remove(file);
+    const QString dir = privateScanDirectory();
+    if (dir.isEmpty()) { cancel(); m_scanFilePath.clear(); return; }
+    sweepCaptures(dir);
     m_scanFilePath = dir + QStringLiteral("/felisauth-scan-%1-%2.jpg").arg(qint64(getpid())).arg(m_generation);
     QFile::remove(m_scanFilePath);
 
-    std::fprintf(stderr,
-                 "[%s] QR attach: capture=%s scan file=%s\n", timestamp(),
-                 capture->metaObject()->className(), qPrintable(m_scanFilePath));
-    std::fflush(stderr);
-
-    // Log every readiness flip: the capture cadence is measured from these
-    // lines (a ready=false stretch with no imageSaved means a stalled
-    // capture, ready=true without requests means requestCapture refused).
-    connect(capture, SIGNAL(readyForCaptureChanged(bool)),
-            this, SLOT(logReady(bool)), Qt::UniqueConnection);
-
     attemptResolution(0);
-}
-
-void QrFilter::logReady(bool ready)
-{
-    std::fprintf(stderr, "[%s] QR ready=%d\n", timestamp(), ready ? 1 : 0);
-    std::fflush(stderr);
 }
 
 bool QrFilter::requestCapture()
@@ -180,9 +156,7 @@ bool QrFilter::requestCapture()
 
     const bool invoked = QMetaObject::invokeMethod(capture, "captureToLocation",
                                                    Q_ARG(QString, m_scanFilePath));
-    std::fprintf(stderr, "[%s] QR capture requested (invoke=%d)\n",
-                 timestamp(), invoked ? 1 : 0);
-    std::fflush(stderr);
+
     return invoked;
 }
 
@@ -204,9 +178,7 @@ void QrFilter::attemptResolution(int attempt)
         });
     } else {
         m_resolutionDone = true;        // give up — the default size works
-        std::fprintf(stderr, "[%s] QR attach: no resolutions ever reported — "
-                     "keeping the camera's default capture size\n", timestamp());
-        std::fflush(stderr);
+
     }
 }
 
@@ -220,8 +192,7 @@ bool QrFilter::configureResolution(QObject *capture)
             m_camera ? m_camera->property("mediaObject").value<QObject *>()
                      : nullptr);
     if (!qcam) {
-        std::fprintf(stderr, "[%s] QR configure: no QCamera yet\n", timestamp());
-        std::fflush(stderr);
+
         return false;                   // camera not constructed yet — retry
     }
 
@@ -242,20 +213,8 @@ bool QrFilter::configureResolution(QObject *capture)
     if (supported.isEmpty())
         return false;                   // not answering yet — retry
 
-    int set = 0;
-    QSize readBack;
-    if (chosen.isValid()) {
-        set = capture->setProperty("resolution", QSize(chosen)) ? 1 : 0;
-        readBack = capture->property("resolution").toSize();
-    }
+    if (chosen.isValid()) capture->setProperty("resolution", QSize(chosen));
 
-    std::fprintf(stderr,
-                 "[%s] QR attach: capture=%s supported=[%s] chosen=%dx%d set=%d readBack=%dx%d\n",
-                 timestamp(), capture->metaObject()->className(),
-                 qPrintable(supported), chosen.width(), chosen.height(), set,
-                 readBack.isValid() ? readBack.width() : -1,
-                 readBack.isValid() ? readBack.height() : -1);
-    std::fflush(stderr);
     return true;
 }
 
@@ -266,13 +225,6 @@ void QrFilter::submitImageFile(const QString &fileName)
         if (fileName == m_scanFilePath) QFile::remove(fileName);
         return;
     }
-    // Every capture is logged: scans produce one file per second at most,
-    // and the log shows how long each cycle takes.
-    ++m_frames;
-    std::fprintf(stderr, "[%s] QR file #%d %s\n", timestamp(), m_frames,
-                 qPrintable(fileName));
-    std::fflush(stderr);
-
     QImageReader reader(fileName);
     reader.setAutoTransform(true);      // honour EXIF orientation
 
@@ -288,16 +240,7 @@ void QrFilter::submitImageFile(const QString &fileName)
     const QImage image = reader.read();
     QFile::remove(fileName);            // scans must not litter the gallery
 
-    if (image.isNull()) {
-        std::fprintf(stderr, "[%s] QR read failed: %s\n", timestamp(),
-                     qPrintable(reader.errorString()));
-        std::fflush(stderr);
-        return;
-    }
-
-    std::fprintf(stderr, "[%s] QR pixels %dx%d -> %dx%d\n", timestamp(),
-                 size.width(), size.height(), image.width(), image.height());
-    std::fflush(stderr);
+    if (image.isNull()) return;
 
     submitFrame(image);
 }
@@ -371,11 +314,6 @@ void QrFilter::submitPending()
     QDBusInterface iface(QLatin1String(kService), QLatin1String(kObjectPath),
                          QLatin1String(kInterface), QDBusConnection::sessionBus());
     if (!iface.isValid()) {
-        static int logged = 0;
-        if (logged++ < 3)
-            std::fprintf(stderr, "[%s] QR service unavailable: %s (%s)\n", timestamp(),
-                         qPrintable(iface.lastError().message()),
-                         qPrintable(iface.lastError().name()));
         close(fd);
         m_busy.storeRelease(0);
         return;
@@ -409,25 +347,10 @@ void QrFilter::callFinished(QDBusPendingCallWatcher *watcher)
     if (!m_enabled || watcher->property("scanGeneration").toULongLong() != m_generation) {
         watcher->deleteLater(); return;
     }
-    if (watcher->isError()) {
-        // Most often the service still starting up on the first frame; the
-        // next sample retries.
-        static int logged = 0;
-        if (logged++ < 3)
-            std::fprintf(stderr, "[%s] QR decode failed: %s\n", timestamp(),
-                         qPrintable(watcher->error().message()));
-    } else {
+    if (!watcher->isError()) {
         const QString text = QDBusReply<QString>(watcher->reply()).value();
-        if (text.isEmpty()) {
-            static int empty = 0;
-            if (empty++ < 3)
-                std::fprintf(stderr, "[%s] QR decode returned no code\n", timestamp());
-        } else {
-            // Never log a decoded URI: it can contain the TOTP secret.
-            emit decoded(text);
-        }
+        if (!text.isEmpty()) emit decoded(text);
     }
-    std::fflush(stderr);
 
     watcher->deleteLater();
 }

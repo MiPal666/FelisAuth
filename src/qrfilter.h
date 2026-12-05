@@ -59,8 +59,6 @@ public:
      * kills the camera, see qrfilter.cpp) is requested. Captures are
      * directed at a private file under the app's cache directory (see
      * requestCapture()) so scanning can never leave photos in the gallery.
-     * Everything is logged to stderr: Sailfish's QtBuild routes qWarning to
-     * the system journal, which an app process cannot read back.
      */
     Q_INVOKABLE void attachCamera(QObject *qmlCamera);
     Q_INVOKABLE void cancel();
@@ -89,8 +87,6 @@ private slots:
     /** Queued: writes the pixels out and calls the service. */
     void submitPending();
     void callFinished(QDBusPendingCallWatcher *watcher);
-    /** Timestamped readiness log line (cadence diagnostics). */
-    void logReady(bool ready);
 
 private:
     /** Converts one still to packed ARGB32 and queues the decode. */
@@ -110,7 +106,6 @@ private:
     bool m_resolutionDone;              // camera configured (or gave up)
     QAtomicInt m_busy;         // one decode in flight at a time
     QTime m_lastSubmit;        // decodes are sampled a few times per second
-    int m_frames;              // stills offered so far
     QByteArray m_pixels;       // tightly packed ARGB32 payload for submitPending()
     int m_width;
     int m_height;

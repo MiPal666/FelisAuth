@@ -35,6 +35,7 @@
 
 // See the header comment: only importAccounts() would use these.
 bool Database::accountExists(const QString &) { return false; }
+bool Database::restoreAccounts(const QVariantList &) { return false; }
 bool Database::addAccount(const QString &, const QString &, const QString &, int, int)
 {
     return false;
@@ -188,6 +189,16 @@ int main()
         "\"db\":\"0123456789abcdef\"}");
     expectInt("encrypted aegis: nothing imported", encrypted.count(), 0);
 
+    const QVariantList invalid = parse(importer, "invalid-params.json",
+        "[{\"secret\":\"JBSWY3DPEHPK3PXP\",\"digits\":7},"
+        "{\"secret\":\"JBSWY3DPEHPK3PXP\",\"period\":0},"
+        "{\"secret\":\"JBSWY3DPEHPK3PXP\",\"digits\":\"bad\"},"
+        "{\"secret\":\"JBSWY3DPEHPK3PXP\",\"algorithm\":null},"
+        "{\"secret\":\"JBSWY3DPEHPK3PXP\",\"digits\":6,\"period\":30}]");
+    expectInt("only supported parameters imported", invalid.count(), 1);
+    expectInt("invalid entries counted", importer.skippedCount(), 4);
+    expectInt("explicit empty URI digits rejected", importer.parseText(
+        "otpauth://totp/Test?secret=JBSWY3DPEHPK3PXP&digits=").count(), 0);
     // --- malformed JSON falls back to the line parser, which finds nothing ---
     const QVariantList broken = parse(importer, "broken.json", "{\"db\": {\"entries\": [");
     expectInt("malformed json: nothing imported", broken.count(), 0);

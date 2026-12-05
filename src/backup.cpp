@@ -3,6 +3,7 @@
 
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+#include <openssl/crypto.h>
 
 #include <QDateTime>
 #include <QDir>
@@ -25,6 +26,12 @@ const int kKeyBytes = 32;       // AES-256
 const int kSaltBytes = 16;
 const int kIvBytes = 12;        // GCM's standard 96-bit nonce
 const int kTagBytes = 16;
+
+// Best effort: clear these owned buffers even on early returns.
+struct WipeBytes {
+    QByteArray &bytes;
+    ~WipeBytes() { if (!bytes.isEmpty()) OPENSSL_cleanse(bytes.data(), size_t(bytes.size())); }
+};
 
 // ~/Documents/<prefix><timestamp><suffix>, the folder the Files app shows.
 QString documentPath(const QString &prefix, const QString &suffix)
@@ -84,6 +91,7 @@ QString otpauthLine(const QVariantMap &entry)
     secret.remove(QLatin1Char('='));
     secret.remove(QLatin1Char(' '));
     secret.remove(QLatin1Char('-'));
+    secret.remove(QLatin1Char('\t'));
 
     QString issuer = entry.value(QStringLiteral("issuer")).toString().trimmed();
     QString name = entry.value(QStringLiteral("name")).toString().trimmed();
@@ -126,13 +134,16 @@ void Backup::setAccountModel(AccountModel *model)
 QByteArray Backup::deriveKey(const QString &passphrase, const QByteArray &salt,
                              int iterations)
 {
-    const QByteArray pass = passphrase.toUtf8();
+    QByteArray pass = passphrase.toUtf8();
+    WipeBytes wipePass{pass};
     QByteArray key(kKeyBytes, '\0');
     if (PKCS5_PBKDF2_HMAC(pass.constData(), pass.size(),
                       reinterpret_cast<const unsigned char *>(salt.constData()),
                       salt.size(), iterations, EVP_sha256(), key.size(),
-                      reinterpret_cast<unsigned char *>(key.data())) != 1)
+                      reinterpret_cast<unsigned char *>(key.data())) != 1) {
+        OPENSSL_cleanse(key.data(), size_t(key.size()));
         return QByteArray();
+    }
     return key;
 }
 
@@ -159,16 +170,6 @@ QByteArray Backup::headerAad(int iterations, const QByteArray &salt,
     aad += '\0' + salt;
     aad += '\0' + iv;
     return aad;
-}
-
-QString Backup::defaultBackupPath() const
-{
-    return documentPath(QStringLiteral("FelisAuth-backup-"), QStringLiteral(".enc"));
-}
-
-QString Backup::defaultTextExportPath() const
-{
-    return documentPath(QStringLiteral("FelisAuth-export-"), QStringLiteral(".txt"));
 }
 
 QVariantList Backup::modelAccounts() const
@@ -230,7 +231,7 @@ QString Backup::saveExport(const QString &filePath, const QString &passphrase,
     for (const QVariant &value : selected) {
         const QVariantMap entry = value.toMap();
         QString secret = entry.value(QStringLiteral("secret")).toString().toUpper();
-        secret.remove('='); secret.remove(' '); secret.remove('-');
+        secret.remove('='); secret.remove(' '); secret.remove('-'); secret.remove('\t');
         const int digits = entry.value(QStringLiteral("digits")).toInt();
         const int period = entry.value(QStringLiteral("period")).toInt();
         if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
@@ -239,20 +240,6 @@ QString Backup::saveExport(const QString &filePath, const QString &passphrase,
     }
     return encrypted ? writeBackup(filePath, passphrase, selected)
                      : writeTextExport(filePath, selected);
-}
-
-QString Backup::saveBackup(const QString &filePath, const QString &passphrase)
-{
-    if (!m_model)
-        return tr("No accounts loaded");
-    return writeBackup(filePath, passphrase, modelAccounts());
-}
-
-QString Backup::saveTextExport(const QString &filePath)
-{
-    if (!m_model)
-        return tr("No accounts loaded");
-    return writeTextExport(filePath, modelAccounts());
 }
 
 QVariantMap Backup::openBackup(const QString &filePath, const QString &passphrase)
@@ -295,14 +282,16 @@ QString Backup::writeBackup(const QString &filePath, const QString &passphrase,
 
     QJsonObject payloadObject;
     payloadObject.insert(QStringLiteral("accounts"), accountArray);
-    const QByteArray plaintext =
+    QByteArray plaintext =
             QJsonDocument(payloadObject).toJson(QJsonDocument::Compact);
+    WipeBytes wipePlain{plaintext};
 
     const QByteArray salt = randomBytes(kSaltBytes);
     const QByteArray iv = randomBytes(kIvBytes);
     if (salt.isEmpty() || iv.isEmpty())
         return tr("Could not read random data");
-    const QByteArray key = deriveKey(passphrase, salt, kIterations);
+    QByteArray key = deriveKey(passphrase, salt, kIterations);
+    WipeBytes wipeKey{key};
     if (key.size() != kKeyBytes) return tr("Key derivation failed");
     const QByteArray aad = headerAad(kIterations, salt, iv);
 
@@ -365,6 +354,7 @@ QString Backup::writeTextExport(const QString &filePath,
                                 const QVariantList &accounts)
 {
     QByteArray document;
+    WipeBytes wipeDocument{document};
     int exported = 0;
     for (const QVariant &var : accounts) {
         const QVariantMap entry = var.toMap();
@@ -435,6 +425,9 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
         return fail(tr("Not a FelisAuth backup file"));
 
     const QJsonObject kdf = envelope.value(QStringLiteral("kdf")).toObject();
+    if (kdf.value("name").toString() != "pbkdf2-hmac-sha256" ||
+            envelope.value("cipher").toObject().value("name").toString() != "aes-256-gcm")
+        return fail(tr("This does not look like a FelisAuth backup"));
     const QByteArray salt =
             QByteArray::fromBase64(kdf.value(QStringLiteral("salt")).toString().toLatin1());
     const QByteArray iv = QByteArray::fromBase64(
@@ -452,11 +445,13 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
             || ciphertext.isEmpty() || iterations < 1000 || iterations > 5000000)
         return fail(tr("This does not look like a FelisAuth backup"));
 
-    const QByteArray key = deriveKey(passphrase, salt, iterations);
+    QByteArray key = deriveKey(passphrase, salt, iterations);
+    WipeBytes wipeKey{key};
     if (key.size() != kKeyBytes) return fail(tr("Key derivation failed"));
     const QByteArray aad = headerAad(iterations, salt, iv);
 
     QByteArray plaintext(ciphertext.size(), '\0');
+    WipeBytes wipePlain{plaintext};
     EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
     if (!ctx)
         return fail(tr("Out of memory"));
@@ -496,32 +491,28 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
     QVariantList accounts;
     const QJsonArray accountArray =
             payload.object().value(QStringLiteral("accounts")).toArray();
+    int skipped = 0;
     for (const QJsonValue &value : accountArray) {
         const QJsonObject object = value.toObject();
-        const QString secret = object.value(QStringLiteral("secret")).toString();
-        if (strict) {
-            QString normalized = secret.toUpper();
-            normalized.remove('='); normalized.remove(' '); normalized.remove('-');
-            const QJsonValue d = object.value(QStringLiteral("digits"));
-            const QJsonValue p = object.value(QStringLiteral("period"));
-            if (!value.isObject() || !object.value(QStringLiteral("issuer")).isString() ||
-                    !object.value(QStringLiteral("name")).isString() || normalized.size() < 8 ||
-                    normalized.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
-                    !d.isDouble() || (d.toDouble() != 6 && d.toDouble() != 8) ||
-                    !p.isDouble() || p.toDouble() != p.toInt() || p.toInt() < 5 || p.toInt() > 300 ||
-                    (object.contains(QStringLiteral("algorithm")) && object.value(QStringLiteral("algorithm")).toString().compare("SHA1", Qt::CaseInsensitive) != 0) ||
-                    (object.contains(QStringLiteral("type")) && object.value(QStringLiteral("type")).toString().compare("totp", Qt::CaseInsensitive) != 0))
-                return fail(tr("Invalid or unsupported restore file. No accounts were changed."));
-        }
-        if (secret.isEmpty())
+        QString secret = object.value(QStringLiteral("secret")).toString().toUpper();
+        secret.remove('='); secret.remove(' '); secret.remove('-'); secret.remove('\t');
+        const QJsonValue d = object.value(QStringLiteral("digits"));
+        const QJsonValue p = object.value(QStringLiteral("period"));
+        const bool valid = value.isObject() && object.value("issuer").isString() &&
+                object.value("name").isString() && secret.size() >= 8 &&
+                !secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) &&
+                d.isDouble() && (d.toDouble() == 6 || d.toDouble() == 8) &&
+                p.isDouble() && p.toDouble() == p.toInt() && p.toInt() >= 5 && p.toInt() <= 300 &&
+                (!object.contains("algorithm") || object.value("algorithm").toString().compare("SHA1", Qt::CaseInsensitive) == 0) &&
+                (!object.contains("algo") || object.value("algo").toString().compare("SHA1", Qt::CaseInsensitive) == 0) &&
+                (!object.contains("type") || object.value("type").toString().compare("totp", Qt::CaseInsensitive) == 0);
+        if (!valid) {
+            if (strict) return fail(tr("Invalid or unsupported restore file. No accounts were changed."));
+            ++skipped;
             continue;
-
-        int digits = object.value(QStringLiteral("digits")).toInt();
-        if (digits < 4 || digits > 10)
-            digits = 6;
-        int period = object.value(QStringLiteral("period")).toInt();
-        if (period < 5 || period > 300)
-            period = 30;
+        }
+        const int digits = d.toInt();
+        const int period = p.toInt();
 
         QVariantMap entry;
         entry.insert(QStringLiteral("issuer"),
@@ -533,6 +524,7 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
         entry.insert(QStringLiteral("period"), period);
         accounts.append(entry);
     }
+    result.insert(QStringLiteral("skipped"), skipped);
     if (accounts.isEmpty())
         return fail(tr("The backup contains no accounts"));
 
@@ -554,7 +546,7 @@ QString Backup::accountUri(int id) const
         entry["digits"] = m_model->data(idx, AccountModel::DigitsRole);
         entry["period"] = m_model->data(idx, AccountModel::PeriodRole);
         QString secret = entry.value("secret").toString().toUpper();
-        secret.remove('='); secret.remove(' '); secret.remove('-');
+        secret.remove('='); secret.remove(' '); secret.remove('-'); secret.remove('\t');
         const int digits = entry.value("digits").toInt(), period = entry.value("period").toInt();
         if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
             (digits != 6 && digits != 8) || period < 5 || period > 300) return QString();

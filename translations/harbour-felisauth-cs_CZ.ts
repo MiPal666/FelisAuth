@@ -158,121 +158,120 @@
 <context>
     <name>Backup</name>
     <message>
-        <location filename="../src/backup.cpp" line="208"/>
-        <location filename="../src/backup.cpp" line="247"/>
-        <location filename="../src/backup.cpp" line="254"/>
+        <location filename="../src/backup.cpp" line="209"/>
         <source>No accounts loaded</source>
         <translation>Nejsou načteny žádné účty</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="272"/>
+        <location filename="../src/backup.cpp" line="259"/>
         <source>Enter a passphrase</source>
         <translation>Zadejte heslo</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="294"/>
+        <location filename="../src/backup.cpp" line="281"/>
         <source>There are no accounts to back up</source>
         <translation>Nejsou žádné účty k zálohování</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="304"/>
+        <location filename="../src/backup.cpp" line="292"/>
         <source>Could not read random data</source>
         <translation>Nepodařilo se získat náhodná data</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="314"/>
-        <location filename="../src/backup.cpp" line="462"/>
+        <location filename="../src/backup.cpp" line="303"/>
+        <location filename="../src/backup.cpp" line="457"/>
         <source>Out of memory</source>
         <translation>Nedostatek paměti</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="340"/>
+        <location filename="../src/backup.cpp" line="329"/>
         <source>Encryption failed</source>
         <translation>Šifrování selhalo</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="378"/>
+        <location filename="../src/backup.cpp" line="368"/>
         <source>There are no accounts to export</source>
         <translation>Nejsou žádné účty k exportu</translation>
     </message>
     <message>
+        <location filename="../src/backup.cpp" line="381"/>
         <location filename="../src/backup.cpp" line="391"/>
-        <location filename="../src/backup.cpp" line="401"/>
         <source>Cannot write %1: %2</source>
         <translation>Nelze zapsat %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="398"/>
+        <location filename="../src/backup.cpp" line="388"/>
         <source>Short write to %1: %2</source>
         <translation>Neúplný zápis do %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="419"/>
+        <location filename="../src/backup.cpp" line="409"/>
         <source>Cannot read %1: %2</source>
         <translation>Nelze číst %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="430"/>
-        <location filename="../src/backup.cpp" line="435"/>
+        <location filename="../src/backup.cpp" line="420"/>
+        <location filename="../src/backup.cpp" line="425"/>
         <source>Not a FelisAuth backup file</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor není zálohou FelisAuth</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="453"/>
+        <location filename="../src/backup.cpp" line="430"/>
+        <location filename="../src/backup.cpp" line="446"/>
         <source>This does not look like a FelisAuth backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor nemá platný formát zálohy FelisAuth</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="487"/>
+        <location filename="../src/backup.cpp" line="482"/>
         <source>Wrong passphrase or damaged file</source>
         <translation>Nesprávné heslo nebo poškozený soubor</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="494"/>
+        <location filename="../src/backup.cpp" line="489"/>
         <source>Backup contents are damaged</source>
         <translation>Obsah zálohy je poškozen</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="537"/>
+        <location filename="../src/backup.cpp" line="529"/>
         <source>The backup contains no accounts</source>
         <translation>Záloha neobsahuje žádné účty</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="219"/>
-        <location filename="../src/backup.cpp" line="227"/>
+        <location filename="../src/backup.cpp" line="220"/>
+        <location filename="../src/backup.cpp" line="228"/>
         <source>Invalid account selection</source>
         <translation>Neplatný výběr účtů</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="222"/>
+        <location filename="../src/backup.cpp" line="223"/>
         <source>Select at least one account</source>
         <translation>Vyberte alespoň jeden účet</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="238"/>
+        <location filename="../src/backup.cpp" line="239"/>
         <source>An account has unsupported parameters. Nothing was exported.</source>
         <translation>Některý účet má nepodporované parametry. Nic nebylo exportováno.</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="387"/>
+        <location filename="../src/backup.cpp" line="377"/>
         <source>The export file already exists. Reopen this page to create a new file.</source>
         <translation>Soubor již existuje. Pro vytvoření nového souboru znovu otevřete tuto stránku.</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="394"/>
+        <location filename="../src/backup.cpp" line="384"/>
         <source>Cannot protect the export file</source>
         <translation>Exportovaný soubor nelze zabezpečit</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="306"/>
-        <location filename="../src/backup.cpp" line="456"/>
+        <location filename="../src/backup.cpp" line="295"/>
+        <location filename="../src/backup.cpp" line="450"/>
         <source>Key derivation failed</source>
         <translation>Odvození šifrovacího klíče se nezdařilo</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="422"/>
-        <location filename="../src/backup.cpp" line="425"/>
-        <location filename="../src/backup.cpp" line="514"/>
+        <location filename="../src/backup.cpp" line="412"/>
+        <location filename="../src/backup.cpp" line="415"/>
+        <location filename="../src/backup.cpp" line="510"/>
         <source>Invalid or unsupported restore file. No accounts were changed.</source>
         <translation>Neplatný nebo nepodporovaný soubor pro obnovu. Žádné účty nebyly změněny.</translation>
     </message>
@@ -527,152 +526,158 @@
 <context>
     <name>ImportPage</name>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="86"/>
+        <location filename="../qml/pages/ImportPage.qml" line="88"/>
         <source>File</source>
         <translation>Soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="89"/>
+        <location filename="../qml/pages/ImportPage.qml" line="91"/>
         <source>Paste otpauth:// URIs</source>
         <translation>Vložte URI otpauth://</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="95"/>
+        <location filename="../qml/pages/ImportPage.qml" line="97"/>
         <source>Accounts in file: %1</source>
         <translation>Načtené účty: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="90"/>
+        <location filename="../qml/pages/ImportPage.qml" line="92"/>
         <source>Add to existing accounts</source>
         <translation>Přidat ke stávajícím účtům</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="92"/>
+        <location filename="../qml/pages/ImportPage.qml" line="94"/>
         <source>All existing accounts will be replaced. PIN and settings remain unchanged. Plain restoration requires OTP URI text.</source>
         <translation>Všechny stávající účty budou nahrazeny. PIN a nastavení zůstanou beze změny. Nešifrovaná obnova vyžaduje text ve formátu OTP URI.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="86"/>
+        <location filename="../qml/pages/ImportPage.qml" line="88"/>
         <source>Choose file</source>
         <translation>Vybrat soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="71"/>
+        <location filename="../qml/pages/ImportPage.qml" line="73"/>
         <source>Could not save encrypted vault</source>
         <translation>Šifrovaný trezor se nepodařilo uložit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="95"/>
+        <location filename="../qml/pages/ImportPage.qml" line="97"/>
         <source>Duplicates: %1</source>
         <translation>Duplicity: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="84"/>
+        <location filename="../qml/pages/ImportPage.qml" line="86"/>
         <source>Encrypted file (.enc)</source>
         <translation>Šifrovaný soubor (.enc)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="95"/>
+        <location filename="../qml/pages/ImportPage.qml" line="97"/>
         <source>Existing accounts: %1</source>
         <translation>Stávající účty: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="84"/>
+        <location filename="../qml/pages/ImportPage.qml" line="86"/>
         <source>Format</source>
         <translation>Formát</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="96"/>
+        <location filename="../qml/pages/ImportPage.qml" line="99"/>
         <source>I understand that all %1 existing accounts will be replaced.</source>
         <translation>Rozumím, že všech %1 stávajících účtů bude nahrazeno.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="83"/>
+        <location filename="../qml/pages/ImportPage.qml" line="85"/>
         <source>Import</source>
         <translation>Importovat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="83"/>
+        <location filename="../qml/pages/ImportPage.qml" line="85"/>
         <source>Import accounts</source>
         <translation>Importovat účty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="90"/>
+        <location filename="../qml/pages/ImportPage.qml" line="92"/>
         <source>Import mode</source>
         <translation>Způsob importu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="68"/>
+        <location filename="../qml/pages/ImportPage.qml" line="70"/>
         <source>Imported %1 accounts; skipped %2 duplicates</source>
         <translation>Přidáno: %1, přeskočené duplicity: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="44"/>
+        <location filename="../qml/pages/ImportPage.qml" line="46"/>
         <source>Invalid accounts. No accounts were changed.</source>
         <translation>Neplatné účty. Žádné účty nebyly změněny.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="92"/>
+        <location filename="../qml/pages/ImportPage.qml" line="94"/>
         <source>New accounts are added; duplicates are skipped.</source>
         <translation>Nové účty budou přidány, duplicity přeskočeny.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="95"/>
+        <location filename="../qml/pages/ImportPage.qml" line="97"/>
         <source>New accounts: %1</source>
         <translation>Nové účty: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="40"/>
         <location filename="../qml/pages/ImportPage.qml" line="41"/>
+        <location filename="../qml/pages/ImportPage.qml" line="43"/>
         <source>No valid accounts found</source>
         <translation>Nenalezeny žádné platné účty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="84"/>
+        <location filename="../qml/pages/ImportPage.qml" line="86"/>
         <source>OTP URI text</source>
         <translation>Text OTP URI</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="88"/>
+        <location filename="../qml/pages/ImportPage.qml" line="90"/>
         <source>Passphrase</source>
         <translation>Heslo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="84"/>
+        <location filename="../qml/pages/ImportPage.qml" line="86"/>
         <source>Plain file (.txt / .json)</source>
         <translation>Nešifrovaný soubor (.txt / .json)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="90"/>
+        <location filename="../qml/pages/ImportPage.qml" line="92"/>
         <source>Replace all accounts</source>
         <translation>Nahradit všechny účty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="83"/>
+        <location filename="../qml/pages/ImportPage.qml" line="85"/>
         <source>Restore</source>
         <translation>Obnovit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="64"/>
+        <location filename="../qml/pages/ImportPage.qml" line="66"/>
         <source>Restored %1 accounts</source>
         <translation>Počet obnovených účtů: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="95"/>
+        <location filename="../qml/pages/ImportPage.qml" line="97"/>
         <source>Resulting accounts: %1</source>
         <translation>Výsledný počet účtů: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="94"/>
+        <location filename="../qml/pages/ImportPage.qml" line="96"/>
         <source>Summary</source>
         <translation>Souhrn</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ImportPage.qml" line="70"/>
+        <location filename="../qml/pages/ImportPage.qml" line="98"/>
+        <source>Unsupported or invalid accounts skipped: %1</source>
+        <translation>Přeskočené nepodporované nebo neplatné účty: %1</translation>
     </message>
 </context>
 <context>
     <name>Importer</name>
     <message>
-        <location filename="../src/importer.cpp" line="347"/>
-        <location filename="../src/importer.cpp" line="362"/>
+        <location filename="../src/importer.cpp" line="375"/>
+        <location filename="../src/importer.cpp" line="390"/>
         <source>Invalid or unsupported restore file. No accounts were changed.</source>
         <translation>Neplatný nebo nepodporovaný soubor pro obnovu. Žádné účty nebyly změněny.</translation>
     </message>

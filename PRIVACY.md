@@ -1,105 +1,30 @@
-# Privacy Policy — SailAuth
+# Privacy policy — FelisAuth
 
-*Last updated: 1 October 2026*
+Last updated: 5 December 2026.
 
-SailAuth is an offline two-factor authentication (TOTP) app for Sailfish
-OS, distributed through the Jolla Store and from this repository. This
-policy covers the app itself — the store, your device and the websites
-you visit have their own policies.
+FelisAuth is a local TOTP authenticator for Sailfish OS. This policy covers the app, not the operating system, distribution store, browser or other apps.
 
-## In short
+## What the app handles
 
-The app has **no network access, no servers, no accounts, no analytics
-and no tracking**. Everything it holds stays on your device — there is
-nowhere it could send anything.
+- Account labels, issuers, Base32 TOTP secrets, digits and periods are stored in the encrypted vault (`felisauth.vault`) in the private app data directory. They are decrypted for use while the vault is unlocked.
+- The PIN-protected vault key and its associated pepper are stored through Sailfish Secrets. PIN retry settings, key-slot selection, vault/reset markers and preferences are stored locally. The PIN is not stored as plaintext.
+- Scanning uses the camera and local system QR decoding service (`org.amberapi.zxing`). Captures are written to the private cache and normally deleted after reading; abandoned matching captures are cleaned on startup. A crash, filesystem failure or the system camera service may retain data.
+- Tapping a code places it on the system clipboard. The app clears a copied value after 30 seconds or on explicit/device locking or normal exit if the value is still present. Background auto-lock alone preserves the short copy window. Clipboard history and other apps may retain copies.
+- Files selected for import are processed locally. Exports are created in a directory you choose. Plaintext exports and displayed QR codes contain the account secrets. Encrypted exports use a separate passphrase. External storage, backup or sync tools may copy the files you create.
 
-## What the app stores, and where
+## Permissions and communication
 
-All data lives in the app's sandboxed directories on your device:
+| Sailjail permission | Purpose |
+| --- | --- |
+| Secrets | Device-protected storage of the wrapped vault key |
+| Camera | QR capture and local scanning |
+| UserDirs | User-selected imports and exports |
+| Audio | Optional copy confirmation sound |
 
-- **Accounts database** (`sailauth.db`): for each account — the issuer
-  (e.g. "GitHub"), the account name, the shared secret key, the code
-  length and time step, and your sort order.
-- **Settings** (`settings.conf`): currently only whether the
-  confirmation sound is on.
-- **Diagnostic log** (`sailauth.log`): timestamped error and debug
-  messages written when something goes wrong (failed queries, import
-  errors, UI errors). It contains no secret keys and no codes.
-- **Backups you create**: only if and where you export them yourself —
-  see below.
+The app does not request Internet permission or implement a cloud account, telemetry or analytics. About-page links open the external browser when chosen. Local system services are used for locking, Secrets, QR decoding, clipboard and sound. Normal system/runtime diagnostic messages may still exist; the app no longer maintains a persistent development log and does not intentionally log secret values or decoded QR contents.
 
-Deleting an account in the app deletes it from the database. Nothing
-listed here ever leaves the device.
+## Control and removal
 
-## What the app does not do
+You can export, edit, or delete accounts and reset the local vault. Reset does not delete exported files. Sailfish OS may retain app data or Secrets entries after uninstall; use the in-app reset first if you intend to remove the vault, and manage any external copies separately. File deletion and memory clearing do not guarantee physical erasure from flash storage, backups, or system buffers.
 
-- **No internet access.** The app is sandboxed without the Sailjail
-  `Internet` permission and contains no network code. It cannot
-  transmit data.
-- **No analytics, telemetry, crash reporting, advertising or
-  tracking**, in any form.
-- **No third-party SDKs, libraries or services.**
-- **No accounts, no login, no cloud.** There is no operator profile to
-  build: the developer receives no account data, codes, device
-  identifiers or usage statistics — there is no channel by which the
-  developer could receive them.
-- **No time servers.** Codes are computed from your device clock
-  (RFC 6238); the time is never fetched online.
-- The only links in the app (source code, donation page) open in your
-  web browser when you tap them. The app itself never makes a request.
-
-## Permissions and why they exist
-
-| Permission | Used for |
-|---|---|
-| `Camera` | Scanning QR codes when you add an account. Frames are decoded **on the device** and are neither stored nor transmitted. |
-| `Audio` | The short confirmation beep when you copy a code (optional, configurable in Settings). |
-| `UserDirs` | Reading backup files you select and writing backups you export, through the system file picker. Only files you explicitly choose are touched. |
-
-No `Internet` permission is requested, granted, or used.
-
-## The clipboard
-
-Tapping a code copies it to the system clipboard so you can paste it
-where needed (with the optional beep). The clipboard is part of the
-operating system and may be readable by other applications until it is
-overwritten. This only happens when you tap a code.
-
-## Backups and exports
-
-SailAuth offers two export formats, both written as ordinary files that
-you save yourself (device storage, computer, and so on):
-
-- **Encrypted backup** (AES-256-GCM): readable only with the password
-  you choose. If you lose the password it cannot be recovered.
-- **Plain-text `otpauth://` export**: contains your secret keys in
-  readable form so other authenticator apps can import them. Treat such
-  a file like a password — anyone who obtains it can generate your
-  codes.
-
-How you store, sync or share export files is your choice and outside
-the app's control.
-
-## Your rights
-
-Since the app and its developer process and hold no personal data —
-everything is on your device, under your control — there is no stored
-information to access, correct, port or delete on any server. Your data
-is where you can see it: in the app, and in exports you create.
-
-## Children
-
-The app is not directed at children and collects no data from anyone,
-children included — it collects no data at all.
-
-## Changes to this policy
-
-This policy lives in the project repository
-(<https://github.com/kapitaali/harbour-sailauth>) and changes are
-committed alongside the code; the date at the top reflects the current
-version.
-
-## Contact
-
-Questions? Open an issue at
-<https://github.com/kapitaali/harbour-sailauth/issues>.
+The project has no account server or remote copy of your vault. Privacy questions can be raised via the [project repository](https://github.com/MiPal666/FelisAuth); never include real secrets or sensitive exports in a public issue.

@@ -42,7 +42,6 @@ Settings::Settings(QObject *parent)
     if (m_lockSeconds != 0 && m_lockSeconds != 30 && m_lockSeconds != 60 && m_lockSeconds != 300)
         m_lockSeconds = 30;
 
-    qDebug() << "settings file:" << m_settings.fileName();
 }
 
 bool Settings::soundEnabled() const

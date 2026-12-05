@@ -1,102 +1,51 @@
-# SailAuth
+# FelisAuth
 
-A native **TOTP 2FA authenticator** for Sailfish OS. It generates the
-six-digit time-based one-time codes (RFC 6238) used by GitHub, Google,
-Dropbox and friends — entirely on your phone, with no cloud, no accounts
-and no tracking.
+![FelisAuth](icons/172x172/harbour-felisauth.png)
+
+A native, offline TOTP authenticator for Sailfish OS. FelisAuth is an independently developed fork of [SailAuth](https://github.com/kapitaali/harbour-sailauth) by Teppo Saari (kapitaali).
 
 ## Features
 
-- **Live codes** with a per-code countdown ring, refreshed every second
-- **Scan QR codes** straight from the screen or paper using the camera —
-  powered by the system's zxing service, with a green reticle and an
-  on-screen confirmation when a code is found
-- **Manual entry** for secrets that come as text (base32, with strict
-  validation)
-- **Import** `otpauth://` URIs from the clipboard or a file — plain text
-  lists as well as andOTP / Aegis / FreeOTP JSON exports
-- **Tap a code to copy** it to the clipboard
-- **Cover** shows the first account's current code and countdown right on
-  the home screen, with a shortcut to add an account
-- **Local-first storage**: accounts live in a SQLite database in the app's
-  own data directory. Nothing is ever uploaded anywhere.
-- **Encrypted backup**: export every account to an AES-256-GCM file in
-  Documents, protected by a passphrase you choose, and restore it later —
-  on this phone or another one
-- **Export to other apps**: the same accounts as a plain-text file of
-  `otpauth://` URIs, which GNOME Authenticator, FreeOTP+ and Aegis import
-  directly
-- **About page** with the installed version, source-code link and a tip
-  button
+- PIN-protected encrypted local vault; mandatory six-digit PIN, automatic and manual locking, PIN change and destructive reset.
+- Live one-time codes, per-account countdowns, instant search, sorting and optional copy sound.
+- Manual entry, camera QR scanning with review before saving, and QR export of individual accounts.
+- Import OTP URI text and compatible JSON exports; encrypted SailAuth/FelisAuth files are also supported.
+- Import can add new accounts (duplicates skipped) or replace the entire vault after explicit confirmation. Full plaintext replacement requires OTP URI text.
+- Export all or selected accounts as encrypted `.enc` files or plaintext `otpauth://` `.txt` files to a chosen directory.
+- Native Sailfish Silica dialogs, English and Czech UI, and a cover displaying only the app icon and lock state.
 
-## Requirements
+Supported TOTP parameters: HMAC-SHA1, 6 or 8 digits, periods from 5 to 300 seconds. HOTP, Steam and SHA256/SHA512 TOTP are not supported. Other authenticator formats may contain unsupported entries; check import results and verify codes before switching authenticators.
 
-- Sailfish OS **5.1 or later** (released for aarch64, armv7hl and i486;
-  tested on a Jolla C2 running SFOS 5.2)
-- Camera, for QR scanning (everything else works without one)
+## Installation and use
 
-## Installing
+The development target is SailfishOS-5.1.0.11-aarch64. The app has been exercised on Jolla Phone 2026 (SFOS 5.2). Other architectures and OS versions have not been verified for this fork.
 
-Grab the RPM from the [releases](../../releases) (or build it yourself,
-see below), copy it to the phone and install it with root rights — in the
-phone's terminal app or over ssh:
+Install an appropriate RPM from [GitHub Releases](https://github.com/MiPal666/FelisAuth/releases) once available, or build from source. For manual installation, transfer the RPM to the phone and run `devel-su -c 'rpm -Uvh /path/to/harbour-felisauth.rpm'` (replace the path with the actual filename).
+
+On first launch, create and confirm a PIN. Open the main pull-down menu to add an account manually, scan a QR code or import accounts. Tap a code to copy it; long-press an account to edit, show its QR code or delete it. Settings provides auto-lock, PIN change, sound and import/export.
+
+**Keep an encrypted export of all accounts and save its passphrase independently.** The app PIN is not the export passphrase. If you forget the PIN, reset deletes the local vault; create a new PIN and restore the accounts from an export. Uninstalling alone may retain app data and Sailfish Secrets; use reset before permanent removal if you intend to delete your local vault. Exported files are not removed by reset or uninstall.
+
+Plaintext files and account QR codes contain the actual TOTP secrets, not just temporary codes. Treat them like passwords. After moving accounts, verify that codes match before deleting the original authenticator or export.
+
+## Build from source
 
 ```sh
-scp harbour-sailauth-<version>-1.aarch64.rpm defaultuser@<phone>:~
-ssh defaultuser@<phone>
-devel-su -c 'rpm -Uvh ~/harbour-sailauth-<version>-1.aarch64.rpm'
+git clone https://github.com/MiPal666/FelisAuth.git
+cd FelisAuth
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 -c no-fix-version build
 ```
 
-Launch **SailAuth** from the app grid. The app asks for `Camera` (QR
-scanning) and `UserDirs` (file import and backup) permissions on first
-start — accept them or the app will not open.
+Requires the Sailfish SDK with the target installed, Qt 5.6-compatible APIs, Sailfish Silica, Sailfish Secrets, QtMultimedia, OpenSSL and system QR decoding service. The RPM spec builds the vendored libsodium source statically without fetching dependencies from the network. The package is generated under `RPMS/`. Version and release are controlled by the RPM spec.
 
-## Using it
+For synthetic crypto checks on a test device: `/usr/bin/harbour-felisauth --crypto-self-test`. See `tests/` for the TOTP, importer and backup test sources and their build recipes. These tests are not a security certification.
 
-**Add an account**
+## Privacy and security
 
-- *Scan QR code* on the main page, point the camera at the QR code a
-  service shows you (the scanner keeps trying until it locks on), fill in
-  the label and save — or
-- *Add manually*: enter a label and the base32 secret, pick the digits and
-  period if the service deviates from the defaults (6 digits / 30 s), or
-- *Import* a text snippet or an export file containing `otpauth://` links;
-  you get a preview and import selectively.
+No cloud account, telemetry or network access permission is requested by the app. See [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) and [SECURITY-NOTES.md](SECURITY-NOTES.md) for the architecture, limitations and vulnerability reporting.
 
-**Get a code** — tap an entry in the list to copy the current code (the
-countdown tells you how long it stays valid). The cover shows the same
-code without opening the app.
+## Credits and license
 
-**Manage accounts** — long-press an entry for edit and delete; deletion
-asks for confirmation.
+Created by Michal with the assistance of Klára (AI). Based on SailAuth by Teppo Saari (kapitaali); original authorship, notices and Git history are retained. The app is licensed under [GPL-3.0-only](LICENSE). It includes libsodium (ISC; license in the vendored source archive and installed RPM) and QRCode for JavaScript by Kazuhiko Arase ([MIT](LICENSE.qrcode)).
 
-**Settings** lives in the main page's pull-down menu, alongside **About**
-(which has the version, the GitHub link and the Ko-fi tip button).
-Settings also has **Export backup** and **Import backup**: the export
-writes an encrypted copy of every account to Documents under a passphrase
-you choose — or, as a plain-text file, one `otpauth://` URI per line for
-GNOME Authenticator and other apps; the import reads an encrypted backup
-back — it shows what the file contains before anything is restored.
-
-## Building from source
-
-```sh
-git clone https://github.com/kapitaali/harbour-sailauth
-cd harbour-sailauth
-sfdk build
-```
-
-The RPM lands in `RPMS/<target>/`. The Sailfish SDK (`sfdk`) with an
-installed SailfishOS target is required; the project builds with
-qmake/Qt 5.6-compatible APIs only.
-
-## Privacy
-
-SailAuth has no network access at all: no analytics, no crash reports, no
-telemetry. Your secrets and codes stay in the device's app data
-directory. The full privacy policy is in [PRIVACY.md](PRIVACY.md).
-
-## License
-
-GPL-3.0-only. If you find SailAuth useful, you can leave a tip on
-[Ko-fi](https://ko-fi.com/kapitaali).
+Part of the [Felis application family](https://apps.feliscatus.cz).

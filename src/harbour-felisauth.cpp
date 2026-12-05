@@ -38,64 +38,6 @@
 #include "settings.h"
 #include "backup.h"
 
-/*
- * Sailfish's Qt build routes qWarning/qDebug to the system journal, which an
- * unprivileged process cannot read back — and QML runtime errors (bad
- * handler names, type mismatches...) land there too. Mirror everything to
- * stderr with a timestamp instead: the debug launch recipe captures stderr,
- * so failures stay diagnosable.
- *
- * A launched (Sailjail-sandboxed) app has no capturable stderr either —
- * its fd 2 is a socket owned by the booster — so also append to a log file
- * in the app's whitelisted data directory.  That directory
- * (~/.local/share/<OrganizationName>/<ApplicationName>/) is created and
- * made writable by the launch profile on every start, which makes
- * sandboxed runs diagnosable after the fact.
- */
-namespace {
-
-QFile g_logFile;
-
-void openLogFile()
-{
-    const QString dir = QDir::homePath()
-            + QStringLiteral("/.local/share/harbour.felisauth/harbour-felisauth");
-    QDir().mkpath(dir);
-
-    const QString path = dir + QStringLiteral("/felisauth.log");
-    if (QFileInfo(path).size() > 512 * 1024) {
-        QFile::remove(path + QStringLiteral(".1"));
-        QFile::rename(path, path + QStringLiteral(".1"));
-    }
-
-    g_logFile.setFileName(path);
-    g_logFile.open(QIODevice::Append);
-}
-
-} // namespace
-
-static void mirrorMessages(QtMsgType type, const QMessageLogContext &context,
-                           const QString &message)
-{
-    const char *kind = type == QtFatalMsg    ? "FATAL"
-            : type == QtCriticalMsg         ? "CRIT"
-            : type == QtWarningMsg          ? "WARN"
-            : type == QtInfoMsg             ? "INFO"
-                                            : "DBG";
-    const QByteArray line = QByteArray("[")
-            + QTime::currentTime().toString(QLatin1String("hh:mm:ss.zzz")).toLocal8Bit()
-            + ' ' + kind + "] " + (context.file ? context.file : "-")
-            + ':' + QByteArray::number(context.line) + ' '
-            + message.toLocal8Bit() + '\n';
-
-    std::fwrite(line.constData(), 1, line.size(), stderr);
-    std::fflush(stderr);
-    if (g_logFile.isOpen()) {
-        g_logFile.write(line);
-        g_logFile.flush();
-    }
-}
-
 int main(int argc, char *argv[])
 {
     // Run synthetic crypto tests before opening logs, the UI or any database.
@@ -103,12 +45,6 @@ int main(int argc, char *argv[])
         return vaultSelfTest();
 
     ::umask(0077);
-    qInstallMessageHandler(mirrorMessages);
-    openLogFile();
-
-    // Startup marker: attributes everything that follows in a captured log
-    // to this launch (and proves log capture is working at all).
-    qInfo("felisauth starting");
 
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     QScopedPointer<QQuickView> view(SailfishApp::createView());
@@ -118,6 +54,11 @@ int main(int argc, char *argv[])
         qWarning() << "Failed to initialize private vault directory";
         return 1;
     }
+
+    // Remove only the two obsolete app-owned diagnostic files, after acquiring the vault lock.
+    const QString oldLog = QDir::homePath() + QStringLiteral("/.local/share/harbour.felisauth/harbour-felisauth/felisauth.log");
+    QFile::remove(oldLog);
+    QFile::remove(oldLog + QStringLiteral(".1"));
 
     AccountModel model(&db);
     ClipboardHelper clipboard;

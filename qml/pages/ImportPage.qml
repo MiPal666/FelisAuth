@@ -12,6 +12,7 @@ Dialog {
     property bool verified: false
     property int added: 0
     property int duplicates: 0
+    property int skipped: 0
     property string errorMessage: ""
     property bool initializing: true
     property bool clearing: false
@@ -22,7 +23,7 @@ Dialog {
     acceptDestination: mainDestination
     acceptDestinationAction: PageStackAction.Pop
     Component.onCompleted: { mainDestination = pageStack.find(function(p) { return p.accountListPage === true }); initializing = false }
-    function invalidate() { found = []; verified = false; added = 0; duplicates = 0; replaceWarning.checked = false; errorMessage = "" }
+    function invalidate() { found = []; verified = false; added = 0; duplicates = 0; skipped = 0; replaceWarning.checked = false; errorMessage = "" }
     function clearSensitive() { focusTimer.stop(); pasteTimer.stop(); clearing = true; invalidate(); passphrase.text = ""; pastedText.text = ""; passphrase.focus = false; pastedText.focus = false; clearing = false }
     Connections { target: vaultKeyStore; onAboutToLock: page.clearSensitive() }
     function fileChosen(path) {
@@ -37,7 +38,8 @@ Dialog {
         var r
         if (encrypted) r = replaceMode ? backup.openRestore(filePath, passphrase.text) : backup.openBackup(filePath, passphrase.text)
         else if (replaceMode) r = pasted ? importer.readRestoreContent(pastedText.text) : importer.readRestoreText(filePath)
-        else { var a = pasted ? importer.parseText(pastedText.text) : importer.parseFile(filePath); r = {ok: a.length > 0, accounts: a, error: qsTr("No valid accounts found")} }
+        else { var a = pasted ? importer.parseText(pastedText.text) : importer.parseFile(filePath); r = {ok: a.length > 0, accounts: a, skipped: importer.skippedCount(), error: qsTr("No valid accounts found")} }
+        skipped = r.skipped || 0
         if (!r.ok || !r.accounts.length) { errorMessage = r.error || qsTr("No valid accounts found"); return }
         if (!replaceMode) {
             var stats = database.mergePreview(r.accounts, false)
@@ -65,7 +67,7 @@ Dialog {
             } else {
                 var stats = database.mergePreview(found, true)
                 ok = stats.ok
-                if (ok) message = qsTr("Imported %1 accounts; skipped %2 duplicates").arg(stats.added).arg(stats.duplicates)
+                if (ok) { message = qsTr("Imported %1 accounts; skipped %2 duplicates").arg(stats.added).arg(stats.duplicates); if (skipped) message += "\n" + qsTr("Unsupported or invalid accounts skipped: %1").arg(skipped) }
             }
             if (ok) accountModel.refresh()
             if (mainDestination) mainDestination.showFeedback(ok ? message : qsTr("Could not save encrypted vault"), ok ? 5000 : 0)
@@ -93,6 +95,7 @@ Dialog {
             Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: page.errorMessage.length > 0; text: page.errorMessage; color: Theme.errorColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
             SectionHeader { text: qsTr("Summary"); visible: page.verified }
             Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: page.verified; text: qsTr("Existing accounts: %1").arg(accountModel.count) + "\n" + qsTr("Accounts in file: %1").arg(page.found.length) + (page.replaceMode ? "" : "\n" + qsTr("Duplicates: %1").arg(page.duplicates) + "\n" + qsTr("New accounts: %1").arg(page.added)) + "\n" + qsTr("Resulting accounts: %1").arg(page.replaceMode ? page.found.length : accountModel.count + page.added); color: Theme.primaryColor; wrapMode: Text.WordWrap }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: !page.replaceMode && page.skipped > 0; text: qsTr("Unsupported or invalid accounts skipped: %1").arg(page.skipped); color: Theme.secondaryColor; wrapMode: Text.WordWrap }
             TextSwitch { id: replaceWarning; width: parent.width; visible: page.verified && page.replaceMode; text: qsTr("I understand that all %1 existing accounts will be replaced.").arg(accountModel.count) }
         }
         VerticalScrollDecorator {}

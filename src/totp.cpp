@@ -11,13 +11,14 @@ QByteArray Totp::base32Decode(const QString &input)
 {
     static const QString alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     QByteArray result;
-    int buffer = 0;
+    quint32 buffer = 0;
     int bitsLeft = 0;
 
     QString cleaned = input.toUpper();
     cleaned.remove('=');
     cleaned.remove(' ');
     cleaned.remove('-');
+    cleaned.remove('\t');
 
     for (const QChar &c : cleaned) {
         int idx = alphabet.indexOf(c);
@@ -29,6 +30,7 @@ QByteArray Totp::base32Decode(const QString &input)
             result.append(static_cast<char>((buffer >> bitsLeft) & 0xFF));
         }
     }
+    cleaned.fill(QChar(0));
     return result;
 }
 
@@ -52,6 +54,7 @@ QString Totp::generateTotp(const QByteArray &key, quint64 counter, int digits)
     for (int i = 0; i < digits; ++i) modulus *= 10;
 
     quint32 otp = binary % modulus;
+    hash.fill('\0');
     return QString("%1").arg(otp, digits, 10, QChar('0'));
 }
 
@@ -82,8 +85,14 @@ QByteArray Totp::hmac(QCryptographicHash::Algorithm algorithm,
         outerPad[i] = static_cast<char>(byte ^ 0x5c);
     }
 
-    const QByteArray innerHash = QCryptographicHash::hash(innerPad + message, algorithm);
-    return QCryptographicHash::hash(outerPad + innerHash, algorithm);
+    QByteArray innerInput = innerPad + message;
+    QByteArray innerHash = QCryptographicHash::hash(innerInput, algorithm);
+    QByteArray outerInput = outerPad + innerHash;
+    const QByteArray result = QCryptographicHash::hash(outerInput, algorithm);
+    normalisedKey.fill('\0'); paddedKey.fill('\0');
+    innerPad.fill('\0'); outerPad.fill('\0');
+    innerInput.fill('\0'); innerHash.fill('\0'); outerInput.fill('\0');
+    return result;
 }
 
 QString Totp::generateCode(const QString &secret, int digits, int period)
@@ -97,7 +106,9 @@ QString Totp::generateCode(const QString &secret, int digits, int period)
     // still ships Qt 5.6.
     quint64 counter = static_cast<quint64>(QDateTime::currentMSecsSinceEpoch() / 1000)
                       / static_cast<quint64>(period);
-    return generateTotp(key, counter, digits);
+    const QString code = generateTotp(key, counter, digits);
+    key.fill('\0');
+    return code;
 }
 
 int Totp::remainingSeconds(int period)

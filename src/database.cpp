@@ -279,7 +279,7 @@ bool Database::restoreAccounts(const QVariantList &accounts) {
     for (const QVariant &entry : accounts) {
         const QVariantMap map = entry.toMap();
         QString secret = map.value(QStringLiteral("secret")).toString().toUpper();
-        secret.remove('='); secret.remove(' '); secret.remove('-');
+        secret.remove('='); secret.remove(' '); secret.remove('-'); secret.remove('\t');
         bool digitsOk = false, periodOk = false;
         const int digits = map.value(QStringLiteral("digits")).toInt(&digitsOk);
         const int period = map.value(QStringLiteral("period")).toInt(&periodOk);
@@ -336,7 +336,7 @@ QVariantMap Database::mergePreview(const QVariantList &accounts, bool commit)
     result["ok"] = false; result["added"] = 0; result["duplicates"] = 0;
     if (!m_open || accounts.isEmpty()) return result;
     auto normal = [](QString secret) {
-        secret = secret.toUpper(); secret.remove('='); secret.remove(' '); secret.remove('-'); return secret;
+        secret = secret.toUpper(); secret.remove('='); secret.remove(' '); secret.remove('-'); secret.remove('\t'); return secret;
     };
     QVariantList rows = m_accounts;
     QSet<QString> seen;
