@@ -24,6 +24,8 @@ Page {
     allowedOrientations: Orientation.Portrait
 
     function applyAccounts(accounts, source) {
+        foundAccounts = []
+        importResults.visible = false
         if (accounts.length === 0) {
             toast.show(qsTr("%1: no valid accounts found").arg(source))
             return
@@ -95,6 +97,15 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 wrapMode: Text.WordWrap
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Import encrypted file")
+                onClicked: {
+                    var page = pageStack.push(Qt.resolvedUrl("BackupImportPage.qml"))
+                    page.done.connect(function(message) { toast.show(message) })
+                }
             }
 
             SectionHeader {

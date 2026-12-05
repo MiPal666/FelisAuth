@@ -2,26 +2,13 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
 
-/*
- * Export every account, in one of two shapes:
- *
- * - Encrypted backup (.enc): AES-256-GCM under a passphrase — only
- *   FelisAuth opens it, and only with that passphrase.
- * - Plain text (.txt): one otpauth:// URI per line — what GNOME
- *   Authenticator restores under "Authenticator" (FreeOTP+ compatible)
- *   and other authenticator apps read directly.
- *
- * The passphrase block belongs to the encrypted format only; the plain
- * text file gets its own warning instead. Errors stay on this page as a
- * toast; success emits done() so the Settings page (what survives the
- * pop) reports the confirmation for its full length.
- */
+// Selected/all accounts export.
 Page {
     id: exportPage
 
     Connections {
         target: vaultKeyStore
-        onAboutToLock: { passphrase.text = ""; confirm.text = ""; passphrase.focus = false; confirm.focus = false }
+        onAboutToLock: { exportPage.selectedIds = []; passphrase.text = ""; confirm.text = ""; passphrase.focus = false; confirm.focus = false }
     }
 
     signal done(string message)
@@ -29,26 +16,35 @@ Page {
     allowedOrientations: Orientation.Portrait
 
     property bool encrypted: formatBox.currentIndex === 0
+    property bool allAccounts: scopeBox.currentIndex === 0
+    property var selectedIds: []
+    property string targetPath: backup.transferPath(encrypted, false)
+    property bool readyToExport: vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter
+                                 && (allAccounts ? accountModel.count > 0 : selectedIds.length > 0)
+                                 && (encrypted ? passphrase.text.length > 0 && passphrase.text === confirm.text : plainWarning.checked)
 
-    // Re-evaluated whenever the format changes, so each shape targets its
-    // own freshly stamped file name.
-    property string targetPath: encrypted ? backup.defaultBackupPath()
-                                          : backup.defaultTextExportPath()
+    function toggleAccount(id) {
+        var ids = selectedIds.slice(0)
+        var index = ids.indexOf(id)
+        if (index >= 0) ids.splice(index, 1)
+        else ids.push(id)
+        selectedIds = ids
+    }
 
     function fileName() {
         return targetPath.substring(targetPath.lastIndexOf('/') + 1)
     }
 
     function exportNow() {
-        var error = encrypted
-                ? backup.saveBackup(targetPath, passphrase.text)
-                : backup.saveTextExport(targetPath)
+        if (!readyToExport) return
+        var error = backup.saveExport(targetPath, encrypted ? passphrase.text : "",
+                                      encrypted, allAccounts, selectedIds)
         if (error.length > 0) {
             toast.show(error)
         } else {
-            exportPage.done(encrypted
-                            ? qsTr("Backup saved to Documents/%1").arg(fileName())
-                            : qsTr("Export saved to Documents/%1").arg(fileName()))
+            passphrase.text = ""
+            confirm.text = ""
+            exportPage.done(qsTr("Export saved to Documents/%1").arg(fileName()))
             pageStack.pop()
         }
     }
@@ -64,7 +60,7 @@ Page {
             spacing: Theme.paddingMedium
 
             PageHeader {
-                title: qsTr("Export")
+                title: qsTr("Export accounts")
                 leftMargin: 0
             }
 
@@ -75,7 +71,7 @@ Page {
                 width: parent.width
                 label: qsTr("Format")
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Encrypted backup (.enc)") }
+                    MenuItem { text: qsTr("Encrypted export (.enc)") }
                     MenuItem { text: qsTr("Plain text for other apps (.txt)") }
                 }
             }
@@ -83,7 +79,7 @@ Page {
             Label {
                 width: parent.width
                 text: exportPage.encrypted
-                      ? qsTr("Write an encrypted copy of all accounts to this device's Documents folder, where the Files app can reach it.")
+                      ? qsTr("Create an encrypted export compatible with SailAuth and FelisAuth.")
                       : qsTr("Write one otpauth:// URI per line — readable by GNOME Authenticator, FreeOTP+, Aegis and other apps.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
@@ -98,6 +94,46 @@ Page {
                 truncationMode: TruncationMode.Fade
             }
 
+            ComboBox {
+                id: scopeBox
+                width: parent.width
+                label: qsTr("Accounts")
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("All accounts") }
+                    MenuItem { text: qsTr("Selected accounts") }
+                }
+            }
+
+            Label {
+                width: parent.width
+                visible: !exportPage.allAccounts
+                text: qsTr("Select accounts to export: %1").arg(exportPage.selectedIds.length)
+                color: Theme.secondaryColor
+                wrapMode: Text.WordWrap
+            }
+
+            Column {
+                width: parent.width
+                visible: !exportPage.allAccounts
+                Repeater {
+                    model: exportPage.allAccounts ? 0 : accountModel
+                    delegate: ListItem {
+                        width: parent.width
+                        contentHeight: Theme.itemSizeSmall
+                        onClicked: exportPage.toggleAccount(model.accountId)
+                        Label {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (exportPage.selectedIds.indexOf(model.accountId) >= 0 ? "✓  " : "○  ")
+                                  + (model.issuer.length > 0 ? model.issuer + " — " : "") + model.name
+                            color: exportPage.selectedIds.indexOf(model.accountId) >= 0 ? Theme.highlightColor : Theme.primaryColor
+                            truncationMode: TruncationMode.Fade
+                        }
+                    }
+                }
+            }
+
             SectionHeader {
                 text: qsTr("Passphrase")
                 visible: exportPage.encrypted
@@ -110,6 +146,7 @@ Page {
                 label: qsTr("Passphrase")
                 placeholderText: qsTr("Encrypts the file")
                 echoMode: TextInput.Password
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
                 EnterKey.enabled: text.length > 0
                 EnterKey.onClicked: confirm.forceActiveFocus()
             }
@@ -121,7 +158,8 @@ Page {
                 label: qsTr("Repeat passphrase")
                 placeholderText: qsTr("Must match")
                 echoMode: TextInput.Password
-                EnterKey.enabled: text.length > 0 && text === passphrase.text
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
+                EnterKey.enabled: exportPage.readyToExport
                 EnterKey.onClicked: exportPage.exportNow()
             }
 
@@ -137,7 +175,7 @@ Page {
             Label {
                 width: parent.width
                 visible: exportPage.encrypted
-                text: qsTr("The backup opens only with this passphrase — there is no recovery if it is lost. Keep it somewhere safe.")
+                text: qsTr("The encrypted file opens only with this passphrase. Use a strong, separate passphrase and keep it safe.")
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
@@ -152,12 +190,18 @@ Page {
                 wrapMode: Text.WordWrap
             }
 
+            TextSwitch {
+                id: plainWarning
+                visible: !exportPage.encrypted
+                width: parent.width
+                text: qsTr("I understand the risks of an unencrypted export")
+                checked: false
+            }
+
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Export")
-                enabled: !exportPage.encrypted
-                         || (passphrase.text.length > 0
-                             && passphrase.text === confirm.text)
+                text: qsTr("Export accounts")
+                enabled: exportPage.readyToExport
                 onClicked: exportPage.exportNow()
             }
         }

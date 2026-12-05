@@ -11,6 +11,8 @@
 #include <QJsonValue>
 #include <QVariantMap>
 #include <QDebug>
+#include <QRegExp>
+#include <QSet>
 
 namespace {
 
@@ -307,6 +309,9 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
     // Parse query parameters
     QUrlQuery urlQuery(query);
 
+    const QString algorithm = urlQuery.queryItemValue("algorithm");
+    if (urlQuery.hasQueryItem("algorithm") && algorithm.compare("SHA1", Qt::CaseInsensitive) != 0)
+        return result;
     // Secrets are Base32; normalise so duplicates compare equal.
     QString secret = normaliseSecret(urlQuery.queryItemValue("secret"));
     result.secret = secret;
@@ -320,21 +325,71 @@ ImportAccount Importer::parseOtpAuthUri(const QString &uri) const
     if (!digitsStr.isEmpty()) {
         bool ok;
         int d = digitsStr.toInt(&ok);
-        if (ok && (d == 6 || d == 8)) {
-            result.digits = d;
-        }
+        if (!ok || (d != 6 && d != 8)) { result.secret.clear(); return result; }
+        result.digits = d;
     }
 
     QString periodStr = urlQuery.queryItemValue("period");
     if (!periodStr.isEmpty()) {
         bool ok;
         int p = periodStr.toInt(&ok);
-        if (ok && p > 0) {
-            result.period = p;
-        }
+        if (!ok || p < 5 || p > 300) { result.secret.clear(); return result; }
+        result.period = p;
     }
 
     return result;
+}
+
+QVariantMap Importer::readRestoreText(const QString &filePath)
+{
+    QVariantMap result;
+    result["ok"] = false;
+    result["error"] = tr("Invalid or unsupported restore file. No accounts were changed.");
+    result["accounts"] = QVariantList();
+    if (!m_db || !m_db->isOpen()) return result;
+    QFile file(filePath);
+    const qint64 limit = 16 * 1024 * 1024;
+    if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > limit) return result;
+    const QByteArray bytes = file.read(limit + 1);
+    if (file.error() != QFile::NoError || !file.atEnd() || bytes.size() > limit) return result;
+    QString text = QString::fromUtf8(bytes);
+    if (text.startsWith(QChar(0xFEFF))) text.remove(0, 1);
+    if (text.contains(QChar(0xFFFD))) return result;
+    QVariantList accounts;
+    for (const QString &raw : text.split('\n')) {
+        const QString line = raw.trimmed();
+        if (line.isEmpty()) continue;
+        const QUrl url(line, QUrl::StrictMode);
+        if (!line.startsWith("otpauth://totp/") || !url.isValid() || url.hasFragment() ||
+                url.host() != "totp" || !url.userInfo().isEmpty() || url.port() != -1) return result;
+        const QUrlQuery query(url);
+        QSet<QString> seen;
+        for (const auto &item : query.queryItems(QUrl::FullyDecoded)) {
+            if (seen.contains(item.first) || item.second.isEmpty()) return result;
+            if (item.first != "secret" && item.first != "issuer" && item.first != "algorithm" &&
+                    item.first != "digits" && item.first != "period") return result;
+            seen.insert(item.first);
+        }
+        const ImportAccount parsed = parseOtpAuthUri(line);
+        if (parsed.secret.size() < 8 || parsed.secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]")))) return result;
+        QVariantMap entry;
+        entry["issuer"] = seen.contains("issuer") ? query.queryItemValue("issuer", QUrl::FullyDecoded) : parsed.issuer;
+        entry["name"] = parsed.name;
+        entry["secret"] = parsed.secret;
+        entry["digits"] = parsed.digits;
+        entry["period"] = parsed.period;
+        accounts.append(entry);
+    }
+    if (accounts.isEmpty()) return result;
+    result["ok"] = true;
+    result["error"] = QString();
+    result["accounts"] = accounts;
+    return result;
+}
+
+bool Importer::restoreAccounts(const QVariantList &accounts)
+{
+    return m_db && m_db->restoreAccounts(accounts);
 }
 
 int Importer::importAccounts(const QVariantList &accounts)

@@ -49,6 +49,11 @@ public:
     // ~/Documents/SailAuth-export-<stamp>.txt
     Q_INVOKABLE QString defaultTextExportPath() const;
 
+    // Explicit purpose and format; backups always use the full account list.
+    Q_INVOKABLE QString transferPath(bool encrypted, bool complete) const;
+    Q_INVOKABLE QString saveExport(const QString &filePath, const QString &passphrase,
+                                   bool encrypted, bool allAccounts, const QVariantList &ids);
+
     // "" on success, otherwise a message fit for the UI.
     Q_INVOKABLE QString saveBackup(const QString &filePath,
                                    const QString &passphrase);
@@ -59,6 +64,8 @@ public:
     Q_INVOKABLE QVariantMap openBackup(const QString &filePath,
                                        const QString &passphrase);
 
+    Q_INVOKABLE QVariantMap openRestore(const QString &filePath, const QString &passphrase);
+
     // Core, model-free entry points (used by the wrappers above and by
     // tests/tst_backup.cpp). accounts entries are maps with issuer, name,
     // secret, digits, period.
@@ -66,7 +73,7 @@ public:
                                const QString &passphrase,
                                const QVariantList &accounts);
     static QVariantMap readBackup(const QString &filePath,
-                                  const QString &passphrase);
+                                  const QString &passphrase, bool strict = false);
     static QString writeTextExport(const QString &filePath,
                                    const QVariantList &accounts);
 

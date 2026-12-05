@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QSet>
+#include <QRegExp>
 #include <QStringList>
 #include <QVariantMap>
 #include <limits>
@@ -271,6 +272,25 @@ bool Database::replaceAccounts(const QVariantList &accounts) {
     // A successful atomic commit is the authoritative new state.
     m_accounts = accounts;
     return true;
+}
+bool Database::restoreAccounts(const QVariantList &accounts) {
+    if (!m_open || accounts.isEmpty()) return false;
+    QVariantList rows;
+    for (const QVariant &entry : accounts) {
+        const QVariantMap map = entry.toMap();
+        QString secret = map.value(QStringLiteral("secret")).toString().toUpper();
+        secret.remove('='); secret.remove(' '); secret.remove('-');
+        bool digitsOk = false, periodOk = false;
+        const int digits = map.value(QStringLiteral("digits")).toInt(&digitsOk);
+        const int period = map.value(QStringLiteral("period")).toInt(&periodOk);
+        if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
+                !digitsOk || !periodOk || (digits != 6 && digits != 8) || period < 5 || period > 300)
+            return false;
+        rows.append(account(rows.size() + 1, map.value(QStringLiteral("issuer")).toString(),
+                            map.value(QStringLiteral("name")).toString(), secret, digits, period));
+    }
+    // One authenticated, atomic write; no deletion of the previous vault first.
+    return replaceAccounts(rows);
 }
 bool Database::addAccount(const QString &issuer, const QString &name, const QString &secret, int digits, int period) {
     if (!m_open) return false;

@@ -117,6 +117,8 @@ int main()
     expectStr("write succeeds", Backup::writeBackup(path, "hunter2", accounts), QString());
     const QVariantMap first = Backup::readBackup(path, "hunter2");
     expectBool("round trip ok", first.value("ok").toBool(), true);
+    expectBool("strict restore round trip", Backup::readBackup(path, "hunter2", true).value("ok").toBool(), true);
+    expectBool("strict restore wrong password rejected", Backup::readBackup(path, "wrong", true).value("ok").toBool(), false);
     const QVariantList got = first.value("accounts").toList();
     expectInt("round trip count", got.count(), 2);
     expectStr("issuer", got.value(0).toMap().value("issuer").toString(), "GitHub");
@@ -126,6 +128,10 @@ int main()
     expectInt("digits", got.value(0).toMap().value("digits").toInt(), 6);
     expectInt("second digits", got.value(1).toMap().value("digits").toInt(), 8);
     expectInt("second period", got.value(1).toMap().value("period").toInt(), 60);
+
+    // A second export must not silently overwrite an existing backup.
+    expectBool("existing export rejected", !Backup::writeBackup(path, "different", accounts).isEmpty(), true);
+    expectBool("original backup preserved", Backup::readBackup(path, "hunter2").value("ok").toBool(), true);
 
     // --- wrong passphrase is indistinguishable from damage, by design ---
     const QVariantMap wrong = Backup::readBackup(path, "nope");
@@ -203,6 +209,7 @@ int main()
         expectStr("odd values written", Backup::writeBackup(oddPath, "x", odd), QString());
         const QVariantMap result = Backup::readBackup(oddPath, "x");
         expectBool("odd values readable", result.value("ok").toBool(), true);
+        expectBool("strict restore rejects unsupported values", Backup::readBackup(oddPath, "x", true).value("ok").toBool(), false);
         const QVariantMap entry = result.value("accounts").toList().value(0).toMap();
         expectInt("digits clamped", entry.value("digits").toInt(), 6);
         expectInt("period clamped", entry.value("period").toInt(), 30);

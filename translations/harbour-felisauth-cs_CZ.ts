@@ -150,234 +150,348 @@
 <context>
     <name>Backup</name>
     <message>
-        <location filename="../src/backup.cpp" line="195"/>
-        <location filename="../src/backup.cpp" line="202"/>
+        <location filename="../src/backup.cpp" line="208"/>
+        <location filename="../src/backup.cpp" line="247"/>
+        <location filename="../src/backup.cpp" line="254"/>
         <source>No accounts loaded</source>
         <translation>Nejsou načteny žádné účty</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="215"/>
+        <location filename="../src/backup.cpp" line="272"/>
         <source>Enter a passphrase</source>
         <translation>Zadejte heslo</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="237"/>
+        <location filename="../src/backup.cpp" line="294"/>
         <source>There are no accounts to back up</source>
         <translation>Nejsou žádné účty k zálohování</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="247"/>
+        <location filename="../src/backup.cpp" line="304"/>
         <source>Could not read random data</source>
         <translation>Nepodařilo se získat náhodná data</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="256"/>
-        <location filename="../src/backup.cpp" line="390"/>
+        <location filename="../src/backup.cpp" line="314"/>
+        <location filename="../src/backup.cpp" line="462"/>
         <source>Out of memory</source>
         <translation>Nedostatek paměti</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="282"/>
+        <location filename="../src/backup.cpp" line="340"/>
         <source>Encryption failed</source>
         <translation>Šifrování selhalo</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="320"/>
+        <location filename="../src/backup.cpp" line="378"/>
         <source>There are no accounts to export</source>
         <translation>Nejsou žádné účty k exportu</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="329"/>
+        <location filename="../src/backup.cpp" line="391"/>
+        <location filename="../src/backup.cpp" line="401"/>
         <source>Cannot write %1: %2</source>
         <translation>Nelze zapsat %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="333"/>
+        <location filename="../src/backup.cpp" line="398"/>
         <source>Short write to %1: %2</source>
         <translation>Neúplný zápis do %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="353"/>
+        <location filename="../src/backup.cpp" line="419"/>
         <source>Cannot read %1: %2</source>
         <translation>Nelze číst %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="359"/>
-        <location filename="../src/backup.cpp" line="364"/>
-        <source>Not a SailAuth backup file</source>
+        <location filename="../src/backup.cpp" line="430"/>
+        <location filename="../src/backup.cpp" line="435"/>
+        <source>Not a FelisAuth backup file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="382"/>
-        <source>This does not look like a SailAuth backup</source>
+        <location filename="../src/backup.cpp" line="453"/>
+        <source>This does not look like a FelisAuth backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="415"/>
+        <location filename="../src/backup.cpp" line="487"/>
         <source>Wrong passphrase or damaged file</source>
         <translation>Nesprávné heslo nebo poškozený soubor</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="422"/>
+        <location filename="../src/backup.cpp" line="494"/>
         <source>Backup contents are damaged</source>
         <translation>Obsah zálohy je poškozen</translation>
     </message>
     <message>
-        <location filename="../src/backup.cpp" line="451"/>
+        <location filename="../src/backup.cpp" line="537"/>
         <source>The backup contains no accounts</source>
         <translation>Záloha neobsahuje žádné účty</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="219"/>
+        <location filename="../src/backup.cpp" line="227"/>
+        <source>Invalid account selection</source>
+        <translation>Neplatný výběr účtů</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="222"/>
+        <source>Select at least one account</source>
+        <translation>Vyberte alespoň jeden účet</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="238"/>
+        <source>An account has unsupported parameters. Nothing was exported.</source>
+        <translation>Některý účet má nepodporované parametry. Nic nebylo exportováno.</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="387"/>
+        <source>The export file already exists. Reopen this page to create a new file.</source>
+        <translation>Soubor již existuje. Pro vytvoření nového souboru znovu otevřete tuto stránku.</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="394"/>
+        <source>Cannot protect the export file</source>
+        <translation>Exportovaný soubor nelze zabezpečit</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="306"/>
+        <location filename="../src/backup.cpp" line="456"/>
+        <source>Key derivation failed</source>
+        <translation>Odvození šifrovacího klíče se nezdařilo</translation>
+    </message>
+    <message>
+        <location filename="../src/backup.cpp" line="422"/>
+        <location filename="../src/backup.cpp" line="425"/>
+        <location filename="../src/backup.cpp" line="514"/>
+        <source>Invalid or unsupported restore file. No accounts were changed.</source>
+        <translation>Neplatný nebo nepodporovaný soubor pro obnovu. Žádné účty nebyly změněny.</translation>
     </message>
 </context>
 <context>
     <name>BackupExportPage</name>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="50"/>
-        <source>Backup saved to Documents/%1</source>
-        <translation>Záloha uložena do Documents/%1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="51"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="47"/>
         <source>Export saved to Documents/%1</source>
         <translation>Export uložen do Documents/%1</translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="67"/>
-        <location filename="../qml/pages/BackupExportPage.qml" line="157"/>
-        <source>Export</source>
-        <translation>Export</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="71"/>
-        <location filename="../qml/pages/BackupExportPage.qml" line="76"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="72"/>
         <source>Format</source>
         <translation>Formát</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="78"/>
-        <source>Encrypted backup (.enc)</source>
-        <translation>Šifrovaná záloha (.enc)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="79"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="75"/>
         <source>Plain text for other apps (.txt)</source>
         <translation>Prostý text pro jiné aplikace (.txt)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="86"/>
-        <source>Write an encrypted copy of all accounts to this device&apos;s Documents folder, where the Files app can reach it.</source>
-        <translation>Uloží šifrovanou kopii všech účtů do složky Documents v zařízení, kde je dostupná aplikaci Soubory.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="87"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="83"/>
         <source>Write one otpauth:// URI per line — readable by GNOME Authenticator, FreeOTP+, Aegis and other apps.</source>
         <translation>Zapíše jedno URI otpauth:// na řádek — čitelné v GNOME Authenticatoru, FreeOTP+, Aegis a dalších aplikacích.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="95"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="91"/>
         <source>File: Documents/%1</source>
         <translation>Soubor: Documents/%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="102"/>
-        <location filename="../qml/pages/BackupExportPage.qml" line="110"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="138"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="146"/>
         <source>Passphrase</source>
         <translation>Heslo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="111"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="147"/>
         <source>Encrypts the file</source>
         <translation>Zašifruje soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="121"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="158"/>
         <source>Repeat passphrase</source>
         <translation>Zopakovat heslo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="122"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="159"/>
         <source>Must match</source>
         <translation>Musí se shodovat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="132"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="170"/>
         <source>Passphrases do not match</source>
         <translation>Hesla se neshodují</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="140"/>
-        <source>The backup opens only with this passphrase — there is no recovery if it is lost. Keep it somewhere safe.</source>
-        <translation>Zálohu lze otevřít pouze tímto heslem — při jeho ztrátě není možné heslo obnovit. Uložte jej na bezpečné místo.</translation>
+        <location filename="../qml/pages/BackupExportPage.qml" line="187"/>
+        <source>Plain text is not encrypted: anyone who gets this file can generate your codes. Delete it after the other app has imported it.</source>
+        <translation>Text není šifrovaný. Každý, kdo získá tento soubor, může generovat vaše kódy. Po importu do jiné aplikace soubor odstraňte.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupExportPage.qml" line="149"/>
-        <source>Plain text is not encrypted: anyone who gets this file can generate your codes. Delete it after the other app has imported it.</source>
-        <translation>Prostý text není šifrovaný: kdokoli se k souboru dostane, může generovat vaše kódy. Po importu do jiné aplikace jej smažte.</translation>
+        <location filename="../qml/pages/BackupExportPage.qml" line="63"/>
+        <location filename="../qml/pages/BackupExportPage.qml" line="203"/>
+        <source>Export accounts</source>
+        <translation>Exportovat účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="74"/>
+        <source>Encrypted export (.enc)</source>
+        <translation>Šifrovaný export (.enc)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="82"/>
+        <source>Create an encrypted export compatible with SailAuth and FelisAuth.</source>
+        <translation>Vytvoří šifrovaný export kompatibilní se SailAuth a FelisAuth.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="100"/>
+        <source>Accounts</source>
+        <translation>Účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="102"/>
+        <source>All accounts</source>
+        <translation>Všechny účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="103"/>
+        <source>Selected accounts</source>
+        <translation>Vybrané účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="110"/>
+        <source>Select accounts to export: %1</source>
+        <translation>Vyberte účty k exportu: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="178"/>
+        <source>The encrypted file opens only with this passphrase. Use a strong, separate passphrase and keep it safe.</source>
+        <translation>Šifrovaný soubor lze otevřít pouze tímto heslem. Použijte silné, samostatné heslo a bezpečně jej uložte.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupExportPage.qml" line="197"/>
+        <source>I understand the risks of an unencrypted export</source>
+        <translation>Rozumím rizikům nešifrovaného exportu</translation>
     </message>
 </context>
 <context>
     <name>BackupImportPage</name>
-    <message numerus="yes">
-        <location filename="../qml/pages/BackupImportPage.qml" line="64"/>
-        <source>%n account restored</source>
-        <translation>
-            <numerusform>%n účet obnoven</numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
     <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="67"/>
-        <source>Nothing restored — duplicates or errors</source>
-        <translation>Nic nebylo obnoveno — duplicity nebo chyby</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="82"/>
-        <source>Import backup</source>
-        <translation>Importovat zálohu</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="88"/>
-        <source>Restore accounts from a backup file this app exported. The passphrase you chose when exporting is required.</source>
-        <translation>Obnovte účty ze zálohy vytvořené touto aplikací. Je vyžadováno heslo zadané při exportu.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="95"/>
+        <location filename="../qml/pages/BackupImportPage.qml" line="123"/>
         <source>File</source>
         <translation>Soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="103"/>
-        <source>Choose backup file</source>
-        <translation>Vybrat soubor se zálohou</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="108"/>
-        <location filename="../qml/pages/BackupImportPage.qml" line="116"/>
+        <location filename="../qml/pages/BackupImportPage.qml" line="136"/>
+        <location filename="../qml/pages/BackupImportPage.qml" line="144"/>
         <source>Passphrase</source>
         <translation>Heslo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="117"/>
+        <location filename="../qml/pages/BackupImportPage.qml" line="145"/>
         <source>The one used when exporting</source>
         <translation>Heslo použité při exportu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="125"/>
-        <source>Read backup</source>
-        <translation>Načíst zálohu</translation>
+        <location filename="../qml/pages/BackupImportPage.qml" line="99"/>
+        <source>Import encrypted file</source>
+        <translation>Importovat šifrovaný soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BackupImportPage.qml" line="132"/>
-        <source>Accounts in backup</source>
-        <translation>Účty v záloze</translation>
+        <location filename="../qml/pages/BackupImportPage.qml" line="105"/>
+        <source>Add accounts from an encrypted SailAuth or FelisAuth file. Existing accounts are kept and duplicates are skipped.</source>
+        <translation>Přidá účty ze šifrovaného souboru SailAuth nebo FelisAuth. Stávající účty zůstanou zachovány, duplicity se přeskočí.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="84"/>
+        <source>Nothing imported — duplicates or errors</source>
+        <translation>Nic nebylo importováno – duplicity nebo chyby</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/BackupImportPage.qml" line="165"/>
+        <location filename="../qml/pages/BackupImportPage.qml" line="81"/>
+        <source>%n account imported</source>
+        <translation>
+            <numerusform>%n účet importován</numerusform>
+            <numerusform>%n účty importovány</numerusform>
+            <numerusform>%n účtů importováno</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/BackupImportPage.qml" line="202"/>
+        <source>Import %n account</source>
+        <translation>
+            <numerusform>Importovat %n účet</numerusform>
+            <numerusform>Importovat %n účty</numerusform>
+            <numerusform>Importovat %n účtů</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="99"/>
+        <source>Restore accounts</source>
+        <translation>Obnovit účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="105"/>
+        <source>Replace every existing account with the accounts in the selected file. Your PIN and settings will stay unchanged.</source>
+        <translation>Nahradí všechny stávající účty obsahem vybraného souboru. PIN a nastavení zůstanou beze změny.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="115"/>
+        <source>Format</source>
+        <translation>Formát</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="117"/>
+        <source>Encrypted file (.enc)</source>
+        <translation>Šifrovaný soubor (.enc)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="118"/>
+        <source>Plain OTP text (.txt)</source>
+        <translation>Nešifrovaný text OTP (.txt)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="131"/>
+        <source>Choose file</source>
+        <translation>Vybrat soubor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="154"/>
+        <source>Read file</source>
+        <translation>Načíst soubor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="161"/>
+        <source>Accounts in file</source>
+        <translation>Účty v souboru</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="196"/>
+        <source>I understand that all %1 existing accounts will be replaced.</source>
+        <translation>Rozumím, že všech %1 stávajících účtů bude nahrazeno.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BackupImportPage.qml" line="66"/>
+        <source>Restore failed. Existing accounts were kept.</source>
+        <translation>Obnova se nezdařila. Stávající účty zůstaly zachovány.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/BackupImportPage.qml" line="73"/>
+        <source>%n account restored</source>
+        <translation>
+            <numerusform>%n účet obnoven</numerusform>
+            <numerusform>%n účty obnoveny</numerusform>
+            <numerusform>%n účtů obnoveno</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/BackupImportPage.qml" line="202"/>
         <source>Restore %n account</source>
         <translation>
             <numerusform>Obnovit %n účet</numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Obnovit %n účty</numerusform>
+            <numerusform>Obnovit %n účtů</numerusform>
         </translation>
     </message>
 </context>
@@ -459,47 +573,47 @@
 <context>
     <name>Database</name>
     <message>
-        <location filename="../src/database.cpp" line="225"/>
+        <location filename="../src/database.cpp" line="226"/>
         <source>Cannot access the vault directory.</source>
         <translation>Nelze získat přístup k adresáři trezoru.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="232"/>
+        <location filename="../src/database.cpp" line="233"/>
         <source>Legacy database has pending journal files. No data was removed.</source>
         <translation>Původní databáze obsahuje nedokončené žurnálové soubory. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="236"/>
+        <location filename="../src/database.cpp" line="237"/>
         <source>Cannot read the legacy database. No data was removed.</source>
         <translation>Původní databázi nelze načíst. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="240"/>
+        <location filename="../src/database.cpp" line="241"/>
         <source>Cannot decrypt or validate the vault. No data was removed.</source>
         <translation>Trezor nelze dešifrovat nebo ověřit. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="244"/>
+        <location filename="../src/database.cpp" line="245"/>
         <source>The vault file is missing. Nothing was overwritten.</source>
         <translation>Soubor trezoru chybí. Nic nebylo přepsáno.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="247"/>
+        <location filename="../src/database.cpp" line="248"/>
         <source>Vault creation or verification failed. No legacy data was removed.</source>
         <translation>Vytvoření nebo ověření trezoru selhalo. Původní data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="251"/>
+        <location filename="../src/database.cpp" line="252"/>
         <source>Legacy database differs from encrypted vault. No data was removed.</source>
         <translation>Původní databáze se liší od šifrovaného trezoru. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="255"/>
+        <location filename="../src/database.cpp" line="256"/>
         <source>Cannot secure the vault files. No legacy data was removed.</source>
         <translation>Nelze zabezpečit soubory trezoru. Původní data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="258"/>
+        <location filename="../src/database.cpp" line="259"/>
         <source>Cannot remove the verified legacy database. Vault remains locked.</source>
         <translation>Ověřenou původní databázi nelze odstranit. Trezor zůstává zamčený.</translation>
     </message>
@@ -570,87 +684,100 @@
 <context>
     <name>ImportPage</name>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="28"/>
+        <location filename="../qml/pages/ImportPage.qml" line="30"/>
         <source>%1: no valid accounts found</source>
         <translation>%1: nebyly nalezeny žádné platné účty</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/ImportPage.qml" line="39"/>
+        <location filename="../qml/pages/ImportPage.qml" line="41"/>
         <source>%n account imported</source>
         <translation>
             <numerusform>%n účet importován</numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n účty importovány</numerusform>
+            <numerusform>%n účtů importováno</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="42"/>
+        <location filename="../qml/pages/ImportPage.qml" line="44"/>
         <source>Nothing imported — duplicates or errors</source>
         <translation>Nic nebylo importováno — duplicity nebo chyby</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="53"/>
+        <location filename="../qml/pages/ImportPage.qml" line="55"/>
         <source>File</source>
         <translation>Soubor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="70"/>
+        <location filename="../qml/pages/ImportPage.qml" line="72"/>
         <source>Import Accounts</source>
         <translation>Importovat účty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="76"/>
+        <location filename="../qml/pages/ImportPage.qml" line="78"/>
         <source>Import accounts from a backup file exported by another authenticator app (e.g. GNOME Authenticator, Aegis, FreeOTP+).</source>
         <translation>Importujte účty ze zálohy exportované jinou autentizační aplikací (např. GNOME Authenticator, Aegis nebo FreeOTP+).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="83"/>
+        <location filename="../qml/pages/ImportPage.qml" line="85"/>
         <source>From file</source>
         <translation>Ze souboru</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="88"/>
+        <location filename="../qml/pages/ImportPage.qml" line="90"/>
         <source>Choose backup file</source>
         <translation>Vybrat soubor se zálohou</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="94"/>
+        <location filename="../qml/pages/ImportPage.qml" line="96"/>
         <source>Select a .txt file of otpauth:// URIs or a .json backup from Aegis, andOTP or GNOME Authenticator.</source>
         <translation>Vyberte soubor .txt s URI otpauth:// nebo zálohu .json z Aegis, andOTP či GNOME Authenticator.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="101"/>
+        <location filename="../qml/pages/ImportPage.qml" line="112"/>
         <source>From text</source>
         <translation>Z textu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="107"/>
+        <location filename="../qml/pages/ImportPage.qml" line="118"/>
         <source>Paste otpauth:// URIs</source>
         <translation>Vložte URI otpauth://</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="113"/>
+        <location filename="../qml/pages/ImportPage.qml" line="124"/>
         <source>Parse</source>
         <translation>Zpracovat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="115"/>
+        <location filename="../qml/pages/ImportPage.qml" line="126"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ImportPage.qml" line="119"/>
+        <location filename="../qml/pages/ImportPage.qml" line="130"/>
         <source>Found accounts</source>
         <translation>Nalezené účty</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/ImportPage.qml" line="155"/>
+        <location filename="../qml/pages/ImportPage.qml" line="166"/>
         <source>Import %n account</source>
         <translation>
             <numerusform>Importovat %n účet</numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>Importovat %n účty</numerusform>
+            <numerusform>Importovat %n účtů</numerusform>
         </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ImportPage.qml" line="104"/>
+        <source>Import encrypted file</source>
+        <translation>Importovat šifrovaný soubor</translation>
+    </message>
+</context>
+<context>
+    <name>Importer</name>
+    <message>
+        <location filename="../src/importer.cpp" line="347"/>
+        <source>Invalid or unsupported restore file. No accounts were changed.</source>
+        <translation>Neplatný nebo nepodporovaný soubor pro obnovu. Žádné účty nebyly změněny.</translation>
     </message>
 </context>
 <context>
@@ -872,32 +999,17 @@
         <translation>Z–A</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="95"/>
-        <source>Data</source>
-        <translation>Data</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="100"/>
-        <source>Export backup</source>
-        <translation>Exportovat zálohu</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="110"/>
-        <source>Import backup</source>
-        <translation>Importovat zálohu</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="120"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="123"/>
         <source>Accounts are stored only in this device&apos;s app data directory. Nothing is uploaded anywhere.</source>
         <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="127"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="130"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="132"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="135"/>
         <source>About FelisAuth</source>
         <translation>O aplikaci FelisAuth</translation>
     </message>
@@ -940,6 +1052,26 @@
         <location filename="../qml/pages/SettingsPage.qml" line="72"/>
         <source>Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds, when the phone locks, or when you lock the vault manually.</source>
         <translation>Vypnutí displeje okamžitě zamkne trezor. Zkopírované kódy se odstraní po 30 sekundách, při zamknutí telefonu nebo při ručním zamknutí trezoru.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="98"/>
+        <source>Import accounts</source>
+        <translation>Importovat účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="104"/>
+        <source>Export accounts</source>
+        <translation>Exportovat účty</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="94"/>
+        <source>Import and export</source>
+        <translation>Import a export</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="114"/>
+        <source>Restore accounts</source>
+        <translation>Obnovit účty</translation>
     </message>
 </context>
 <context>

@@ -91,26 +91,29 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
             }
 
-            SectionHeader {
-                text: qsTr("Data")
+            SectionHeader { text: qsTr("Import and export") }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Import accounts")
+                onClicked: pageStack.push(Qt.resolvedUrl("ImportPage.qml"))
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Export backup")
+                text: qsTr("Export accounts")
+                enabled: accountModel.count > 0
                 onClicked: {
-                    var page = pageStack.push(
-                                Qt.resolvedUrl("BackupExportPage.qml"))
+                    var page = pageStack.push(Qt.resolvedUrl("BackupExportPage.qml"))
                     page.done.connect(function(message) { toast.show(message) })
                 }
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Import backup")
+                text: qsTr("Restore accounts")
                 onClicked: {
-                    var page = pageStack.push(
-                                Qt.resolvedUrl("BackupImportPage.qml"))
+                    var page = pageStack.push(Qt.resolvedUrl("BackupImportPage.qml"), {restoreMode: true})
                     page.done.connect(function(message) { toast.show(message) })
                 }
             }

@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QUrl>
 
 class Database;
@@ -25,6 +26,8 @@ public:
 
     Q_INVOKABLE QVariantList parseFile(const QString &filePath);
     Q_INVOKABLE QVariantList parseText(const QString &text);
+    Q_INVOKABLE QVariantMap readRestoreText(const QString &filePath);
+    Q_INVOKABLE bool restoreAccounts(const QVariantList &accounts);
     Q_INVOKABLE int importAccounts(const QVariantList &accounts);
 
 private:

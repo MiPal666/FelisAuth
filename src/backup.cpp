@@ -7,6 +7,10 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QSet>
+#include <QRegExp>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -124,10 +128,11 @@ QByteArray Backup::deriveKey(const QString &passphrase, const QByteArray &salt,
 {
     const QByteArray pass = passphrase.toUtf8();
     QByteArray key(kKeyBytes, '\0');
-    PKCS5_PBKDF2_HMAC(pass.constData(), pass.size(),
+    if (PKCS5_PBKDF2_HMAC(pass.constData(), pass.size(),
                       reinterpret_cast<const unsigned char *>(salt.constData()),
                       salt.size(), iterations, EVP_sha256(), key.size(),
-                      reinterpret_cast<unsigned char *>(key.data()));
+                      reinterpret_cast<unsigned char *>(key.data())) != 1)
+        return QByteArray();
     return key;
 }
 
@@ -158,12 +163,12 @@ QByteArray Backup::headerAad(int iterations, const QByteArray &salt,
 
 QString Backup::defaultBackupPath() const
 {
-    return documentPath(QStringLiteral("SailAuth-backup-"), QStringLiteral(".enc"));
+    return documentPath(QStringLiteral("FelisAuth-backup-"), QStringLiteral(".enc"));
 }
 
 QString Backup::defaultTextExportPath() const
 {
-    return documentPath(QStringLiteral("SailAuth-export-"), QStringLiteral(".txt"));
+    return documentPath(QStringLiteral("FelisAuth-export-"), QStringLiteral(".txt"));
 }
 
 QVariantList Backup::modelAccounts() const
@@ -189,6 +194,53 @@ QVariantList Backup::modelAccounts() const
     return accounts;
 }
 
+QString Backup::transferPath(bool encrypted, bool complete) const
+{
+    return documentPath(complete ? QStringLiteral("FelisAuth-backup-")
+                                 : QStringLiteral("FelisAuth-export-"),
+                        (encrypted || complete) ? QStringLiteral(".enc") : QStringLiteral(".txt"));
+}
+
+QString Backup::saveExport(const QString &filePath, const QString &passphrase,
+                           bool encrypted, bool allAccounts, const QVariantList &ids)
+{
+    if (!m_model || m_model->rowCount() == 0)
+        return tr("No accounts loaded");
+    const QVariantList all = modelAccounts();
+    QVariantList selected;
+    if (allAccounts) {
+        selected = all;
+    } else {
+        QSet<int> wanted;
+        for (const QVariant &entry : ids) {
+            bool ok = false;
+            const int id = entry.toInt(&ok);
+            if (!ok || id <= 0 || wanted.contains(id))
+                return tr("Invalid account selection");
+            wanted.insert(id);
+        }
+        if (wanted.isEmpty()) return tr("Select at least one account");
+        for (int row = 0; row < m_model->rowCount(); ++row) {
+            const int id = m_model->data(m_model->index(row, 0), AccountModel::IdRole).toInt();
+            if (wanted.remove(id)) selected.append(all.at(row));
+        }
+        if (!wanted.isEmpty()) return tr("Invalid account selection");
+    }
+    // Never silently omit a selected account or change its TOTP parameters.
+    for (const QVariant &value : selected) {
+        const QVariantMap entry = value.toMap();
+        QString secret = entry.value(QStringLiteral("secret")).toString().toUpper();
+        secret.remove('='); secret.remove(' '); secret.remove('-');
+        const int digits = entry.value(QStringLiteral("digits")).toInt();
+        const int period = entry.value(QStringLiteral("period")).toInt();
+        if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
+                (digits != 6 && digits != 8) || period < 5 || period > 300)
+            return tr("An account has unsupported parameters. Nothing was exported.");
+    }
+    return encrypted ? writeBackup(filePath, passphrase, selected)
+                     : writeTextExport(filePath, selected);
+}
+
 QString Backup::saveBackup(const QString &filePath, const QString &passphrase)
 {
     if (!m_model)
@@ -206,6 +258,11 @@ QString Backup::saveTextExport(const QString &filePath)
 QVariantMap Backup::openBackup(const QString &filePath, const QString &passphrase)
 {
     return readBackup(filePath, passphrase);
+}
+
+QVariantMap Backup::openRestore(const QString &filePath, const QString &passphrase)
+{
+    return readBackup(filePath, passphrase, true);
 }
 
 QString Backup::writeBackup(const QString &filePath, const QString &passphrase,
@@ -246,6 +303,7 @@ QString Backup::writeBackup(const QString &filePath, const QString &passphrase,
     if (salt.isEmpty() || iv.isEmpty())
         return tr("Could not read random data");
     const QByteArray key = deriveKey(passphrase, salt, kIterations);
+    if (key.size() != kKeyBytes) return tr("Key derivation failed");
     const QByteArray aad = headerAad(kIterations, salt, iv);
 
     QByteArray ciphertext(plaintext.size(), '\0');
@@ -324,19 +382,27 @@ QString Backup::writeTextExport(const QString &filePath,
 
 QString Backup::writeDocument(const QString &filePath, const QByteArray &content)
 {
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    const QFileInfo target(filePath);
+    if (target.exists() || target.isSymLink())
+        return tr("The export file already exists. Reopen this page to create a new file.");
+    QSaveFile file(filePath);
+    file.setDirectWriteFallback(false);
+    if (!file.open(QIODevice::WriteOnly))
         return tr("Cannot write %1: %2").arg(filePath, file.errorString());
-    const qint64 written = file.write(content);
-    file.close();
-    if (written != content.size())
+    if (!file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+        file.cancelWriting();
+        return tr("Cannot protect the export file");
+    }
+    if (file.write(content) != content.size()) {
+        file.cancelWriting();
         return tr("Short write to %1: %2").arg(filePath, file.errorString());
-    // The file holds secrets: owner-only.
-    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    }
+    if (!file.commit())
+        return tr("Cannot write %1: %2").arg(filePath, file.errorString());
     return QString();
 }
 
-QVariantMap Backup::readBackup(const QString &filePath, const QString &passphrase)
+QVariantMap Backup::readBackup(const QString &filePath, const QString &passphrase, bool strict)
 {
     QVariantMap result;
     result.insert(QStringLiteral("ok"), false);
@@ -352,16 +418,21 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
     if (!file.open(QIODevice::ReadOnly))
         return fail(tr("Cannot read %1: %2").arg(filePath, file.errorString()));
 
+    const qint64 limit = 32 * 1024 * 1024;
+    if (file.size() <= 0 || file.size() > limit) return fail(tr("Invalid or unsupported restore file. No accounts were changed."));
+    const QByteArray fileBytes = file.read(limit + 1);
+    if (file.error() != QFile::NoError || !file.atEnd() || fileBytes.size() > limit)
+        return fail(tr("Invalid or unsupported restore file. No accounts were changed."));
     QJsonParseError parseError;
-    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    const QJsonDocument document = QJsonDocument::fromJson(fileBytes, &parseError);
     file.close();
     if (parseError.error != QJsonParseError::NoError || !document.isObject())
-        return fail(tr("Not a SailAuth backup file"));
+        return fail(tr("Not a FelisAuth backup file"));
 
     const QJsonObject envelope = document.object();
     if (envelope.value(QStringLiteral("format")).toString() != QLatin1String(kFormat)
             || envelope.value(QStringLiteral("version")).toInt() != kVersion)
-        return fail(tr("Not a SailAuth backup file"));
+        return fail(tr("Not a FelisAuth backup file"));
 
     const QJsonObject kdf = envelope.value(QStringLiteral("kdf")).toObject();
     const QByteArray salt =
@@ -379,9 +450,10 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
     // Sanity bounds — in particular no multi-hour KDF from a hostile file.
     if (salt.size() != kSaltBytes || iv.size() != kIvBytes || tag.size() != kTagBytes
             || ciphertext.isEmpty() || iterations < 1000 || iterations > 5000000)
-        return fail(tr("This does not look like a SailAuth backup"));
+        return fail(tr("This does not look like a FelisAuth backup"));
 
     const QByteArray key = deriveKey(passphrase, salt, iterations);
+    if (key.size() != kKeyBytes) return fail(tr("Key derivation failed"));
     const QByteArray aad = headerAad(iterations, salt, iv);
 
     QByteArray plaintext(ciphertext.size(), '\0');
@@ -427,6 +499,20 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
     for (const QJsonValue &value : accountArray) {
         const QJsonObject object = value.toObject();
         const QString secret = object.value(QStringLiteral("secret")).toString();
+        if (strict) {
+            QString normalized = secret.toUpper();
+            normalized.remove('='); normalized.remove(' '); normalized.remove('-');
+            const QJsonValue d = object.value(QStringLiteral("digits"));
+            const QJsonValue p = object.value(QStringLiteral("period"));
+            if (!value.isObject() || !object.value(QStringLiteral("issuer")).isString() ||
+                    !object.value(QStringLiteral("name")).isString() || normalized.size() < 8 ||
+                    normalized.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
+                    !d.isDouble() || (d.toDouble() != 6 && d.toDouble() != 8) ||
+                    !p.isDouble() || p.toDouble() != p.toInt() || p.toInt() < 5 || p.toInt() > 300 ||
+                    (object.contains(QStringLiteral("algorithm")) && object.value(QStringLiteral("algorithm")).toString().compare("SHA1", Qt::CaseInsensitive) != 0) ||
+                    (object.contains(QStringLiteral("type")) && object.value(QStringLiteral("type")).toString().compare("totp", Qt::CaseInsensitive) != 0))
+                return fail(tr("Invalid or unsupported restore file. No accounts were changed."));
+        }
         if (secret.isEmpty())
             continue;
 

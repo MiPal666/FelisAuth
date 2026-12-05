@@ -31,6 +31,7 @@ public:
     Q_INVOKABLE bool updateAccount(int id, const QString &issuer, const QString &name,
                                     const QString &secret, int digits, int period);
     Q_INVOKABLE bool deleteAccount(int id);
+    bool restoreAccounts(const QVariantList &accounts);
     Q_INVOKABLE bool accountExists(const QString &secret);
 signals:
     void availabilityChanged();
