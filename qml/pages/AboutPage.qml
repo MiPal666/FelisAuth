@@ -29,14 +29,14 @@ Page {
                 // Shipped inside qml/img/ so the path resolves wherever the
                 // package installs (a theme lookup would only find icons the
                 // system itself ships).
-                source: Qt.resolvedUrl("../img/harbour-sailauth.png")
+                source: Qt.resolvedUrl("../img/harbour-felisauth.png")
                 width: 86
                 height: 86
             }
 
             Label {
                 width: parent.width
-                text: "SailAuth"
+                text: "FelisAuth"
                 color: Theme.primaryColor
                 font.pixelSize: Theme.fontSizeExtraLarge
                 horizontalAlignment: Text.AlignHCenter
@@ -92,7 +92,7 @@ Page {
 
             Label {
                 width: parent.width
-                text: qsTr("SailAuth is free and open source software.")
+                text: qsTr("FelisAuth is free and open source software.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 horizontalAlignment: Text.AlignHCenter

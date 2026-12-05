@@ -12,11 +12,11 @@ const auto kKeySortMode = QStringLiteral("sortMode");
 /*
  * Sandbox-aware settings location.  Inside the Sailjail/firejail sandbox
  * the app can only write to directories the launch profile creates and
- * whitelists: for OrganizationName=harbour.sailauth and
- * ApplicationName=harbour-sailauth that is
- * ~/.config/harbour.sailauth/harbour-sailauth/.  The legacy
- * ~/.config/harbour-sailauth is whitelisted but never created, so a
- * QSettings("harbour-sailauth", ...) file there silently fails to persist.
+ * whitelists: for OrganizationName=harbour.felisauth and
+ * ApplicationName=harbour-felisauth that is
+ * ~/.config/harbour.felisauth/harbour-felisauth/.  The legacy
+ * ~/.config/harbour-felisauth is whitelisted but never created, so a
+ * QSettings("harbour-felisauth", ...) file there silently fails to persist.
  * The same absolute path is used outside the sandbox, so manual debug runs
  * share the state.  QSettings gets an explicit file name, so no org/app
  * path resolution happens at all.
@@ -24,7 +24,7 @@ const auto kKeySortMode = QStringLiteral("sortMode");
 QString Settings::settingsFilePath()
 {
     const QString path = QDir::homePath()
-            + QStringLiteral("/.config/harbour.sailauth/harbour-sailauth/settings.conf");
+            + QStringLiteral("/.config/harbour.felisauth/harbour-felisauth/settings.conf");
     QDir().mkpath(QFileInfo(path).absolutePath());
     return path;
 }

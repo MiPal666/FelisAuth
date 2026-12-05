@@ -4,75 +4,56 @@ import QtMultimedia 5.0
 import "../components"
 
 /*
- * Main page: one row per account — issuer/account name on the left, the live
- * code on the right, and a bar along the bottom showing how much of the
- * current period is left. Tap copies the code; long press edits or deletes.
- * The field under the header filters the list by issuer or account name —
- * pushed explicitly with the keyboard's Search (Enter) key rather than live:
- * refreshing the rows while typing closed the virtual keyboard every time
- * (focus was cleared to nothing on each update; root cause never found, so
- * updates simply never happen mid-typing). Clearing the field restores the
- * full list.
- *
- * The search field lives in the list's header (the standard Silica pattern):
- * with a fixed field above the list, the PullDownMenu — which rests at
- * `flickable.originY - height`, i.e. ABOVE the list's top edge — dangled
- * right over it and swallowed taps. Inside the header the menu rests off the
- * top of the page, as it does in stock apps.
- *
- * Note: ids declared inside the header's object tree are not resolvable from
- * page-level code (the ViewPlaceholder binding hit "ReferenceError:
- * searchField is not defined") — reference them only from within the header
- * itself.
+ * Fixed page header and search field. Only the account list scrolls.
+ * The clipped list keeps its pulley menus below the fixed header, even
+ * when a menu rests above the flickable's content origin.
+ * Filter live from the fixed search field, outside the scrolling list.
  */
 Page {
     id: mainPage
 
-    SilicaListView {
-        id: listView
-        anchors.fill: parent
-        model: filteredAccountModel
+    Column {
+        id: fixedHeader
+        anchors.top: parent.top
+        width: parent.width
+        z: 1
 
-        header: Column {
-            width: listView.width
+        PageHeader {
+            title: "FelisAuth"
+        }
 
-            PageHeader {
-                title: "SailAuth"
+        SearchField {
+            id: searchField
+            x: Theme.horizontalPageMargin
+            width: parent.width - Theme.horizontalPageMargin * 2
+            placeholderText: qsTr("Search accounts")
+            // Use the source count, not the filtered count.
+            visible: accountModel.count > 0
+
+            EnterKey.enabled: text.length > 0
+            EnterKey.text: qsTr("Search")
+            EnterKey.onClicked: {
+                filteredAccountModel.filterText = text
+                listView.positionViewAtBeginning()
             }
-
-            SearchField {
-                id: searchField
-                x: Theme.horizontalPageMargin
-                width: parent.width - Theme.horizontalPageMargin * 2
-                placeholderText: qsTr("Search accounts")
-                // Bound to the *source* count: the field must never blink
-                // out from under the user while a filter matches nothing.
-                visible: accountModel.count > 0
-
-                // Search is pushed explicitly, not filtered live. Every
-                // refresh of the results list while typing closed the
-                // virtual keyboard — the log showed focus being cleared to
-                // nothing each time — so results now update only when the
-                // keyboard's Enter/Search key is pressed, or when the field
-                // is cleared with its × button.
-                // Note: the enter-key API is the EnterKey ATTACHED property
-                // (attached to the field); inline enterKeyText /
-                // onEnterKeyClicked do not exist on this Silica and break
-                // the whole page ("Type MainPage unavailable").
-                EnterKey.enabled: text.length > 0
-                EnterKey.text: qsTr("Search")
-                EnterKey.onClicked: filteredAccountModel.filterText = text
-                onTextChanged: {
-                    // The × button (or deleting everything): no filter left.
-                    if (text.length === 0)
-                        filteredAccountModel.filterText = ""
-                    // Belt and braces: if focus blips away mid-type, take it
-                    // straight back. Typing alone causes no model update, so
-                    // this is a no-op in the normal case.
-                    forceActiveFocus()
+            onTextChanged: {
+                if (filteredAccountModel.filterText !== text) {
+                    filteredAccountModel.filterText = text
+                    if (listView)
+                        listView.positionViewAtBeginning()
                 }
             }
         }
+    }
+
+    SilicaListView {
+        id: listView
+        anchors.top: fixedHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        clip: true
+        model: filteredAccountModel
 
         delegate: ListItem {
             id: accountItem
@@ -116,26 +97,30 @@ Page {
                 font.family: "monospace"
             }
 
-            // Progress bar: fraction of the current period already elapsed.
-            Rectangle {
+            // Remaining lifetime of this account's own TOTP period.
+            Item {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 2
-                color: Theme.primaryColor
-                opacity: 0.2
+                anchors.leftMargin: Theme.horizontalPageMargin
+                anchors.rightMargin: Theme.horizontalPageMargin
+                height: Math.max(6, Math.round(Theme.paddingSmall / 2))
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: Theme.primaryColor
+                    opacity: 0.25
+                }
 
                 Rectangle {
                     anchors.left: parent.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    width: parent.width * Math.min(1, 1 - (model.remaining / model.period))
+                    width: parent.width * Math.max(0, Math.min(1,
+                        model.remaining / Math.max(1, model.period)))
+                    radius: Math.min(height / 2, width / 2)
                     color: Theme.highlightColor
-                    opacity: 1.0
-
-                    Behavior on width {
-                        NumberAnimation { duration: 200 }
-                    }
                 }
             }
 
@@ -171,12 +156,6 @@ Page {
             }
         }
 
-        /*
-         * Deliberately derived from the counts only — referencing
-         * searchField from here used to raise "ReferenceError: searchField
-         * is not defined": the placeholder's bindings evaluate before the
-         * header object exists.
-         */
         ViewPlaceholder {
             enabled: listView.count === 0
             text: accountModel.count > 0 ? qsTr("No matches") : qsTr("No accounts yet")

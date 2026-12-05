@@ -9,7 +9,7 @@ qmlcache/
 documentation.list
 
 # The binary is named after the directory it lives in.
-/harbour-sailauth
+/harbour-felisauth
 
 # On-device diagnostic tools built by hand (see the header comment in
 # tests/probe_zxing.cpp for the build command).
@@ -27,4 +27,4 @@ META-INF/
 
 # Generated translation files
 translations/*.qm
-/translations/harbour-sailauth.ts
+/translations/harbour-felisauth.ts

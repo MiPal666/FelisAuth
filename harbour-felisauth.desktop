@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Name=FelisAuth
+Icon=harbour-felisauth
+Exec=harbour-felisauth
+
+[X-Sailjail]
+Permissions=Audio;Camera;UserDirs
+OrganizationName=harbour.felisauth
+ApplicationName=harbour-felisauth

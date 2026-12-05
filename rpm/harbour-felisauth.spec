@@ -1,7 +1,7 @@
-Name:       harbour-sailauth
+Name:       harbour-felisauth
 Summary:    TOTP 2FA authenticator for Sailfish OS
-Version: 0.2.9
-Release:    1
+Version: 0.1.0
+Release:    3
 Group:      Qt/Qt
 License:    GPL-3.0-only
 URL:        https://github.com/kapitaali/harbour-sailauth
@@ -29,18 +29,16 @@ BuildRequires: desktop-file-utils
 
 %description
 A native TOTP (RFC 6238) authenticator for Sailfish OS: local-first account
-storage, live codes with a countdown, clipboard copy, otpauth:// import and
-a cover that shows the current code. No cloud, no tracking.
+storage, live codes with a countdown, clipboard copy and otpauth:// import.
+The multitasking cover does not display account data. No cloud, no tracking.
 
 %prep
 %setup -q -n %{name}-%{version}
 
 %build
-# Hand the git-derived version to the app so the About page shows the real
-# thing instead of a copy that rots (APP_VERSION survives qmake untouched
-# via the environment, see harbour-sailauth.pro).
-export APP_VERSION=%{version}
-%qmake5 harbour-sailauth.pro
+# Report the actual RPM version and release on the About page.
+export APP_VERSION=%{version}-%{release}
+%qmake5 harbour-felisauth.pro
 %make_build
 
 %install
@@ -50,11 +48,12 @@ rm -rf %{buildroot}
 # brp-strip only runs `strip -g`, which keeps .symtab — so the shipped binary
 # still reads "not stripped" to file(1) and the Harbour validator. Full-strip
 # it here instead.
-%{__strip} %{buildroot}%{_bindir}/harbour-sailauth
+%{__strip} %{buildroot}%{_bindir}/harbour-felisauth
 
 %files
+%license LICENSE
 %defattr(-,root,root,-)
-%{_bindir}/harbour-sailauth
-%{_datadir}/harbour-sailauth
-%{_datadir}/applications/harbour-sailauth.desktop
-%{_datadir}/icons/hicolor/*/apps/harbour-sailauth.png
+%{_bindir}/harbour-felisauth
+%{_datadir}/harbour-felisauth
+%{_datadir}/applications/harbour-felisauth.desktop
+%{_datadir}/icons/hicolor/*/apps/harbour-felisauth.png

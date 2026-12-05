@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="cs_CZ">
+<TS version="2.1">
 <context>
     <name>AboutPage</name>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="23"/>
         <source>About</source>
-        <translation>O aplikaci</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="49"/>
         <source>Version %1</source>
-        <translation>Verze %1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="57"/>
@@ -23,49 +23,42 @@
 • Local storage — no cloud, no tracking
 
 All codes and accounts stay on your device.</source>
-        <translation>Nativní autentizátor TOTP 2FA pro Sailfish OS.
-
-• Kódy TOTP podle RFC 6238
-• Přidávání účtů pomocí QR kódů
-• Import účtů z jiných autentizátorů
-• Místní úložiště — bez cloudu a sledování
-
-Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="65"/>
         <source>Support</source>
-        <translation>Podpora</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="70"/>
         <source>We love Open Source software and the Jolla ecosystem. If you want to support me or my work, please leave some tip here:</source>
-        <translation>Máme rádi open source software a ekosystém Jolla. Pokud chcete podpořit mě nebo mou práci, můžete přispět zde:</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="79"/>
         <source>Leave a tip</source>
-        <translation>Přispět</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="84"/>
         <source>Source code</source>
-        <translation>Zdrojový kód</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="89"/>
         <source>View on GitHub</source>
-        <translation>Zobrazit na GitHubu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="95"/>
         <source>SailAuth is free and open source software.</source>
-        <translation>SailAuth je svobodný software s otevřeným zdrojovým kódem.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="103"/>
         <source>License</source>
-        <translation>Licence</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -73,77 +66,77 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="28"/>
         <source>Add Account</source>
-        <translation>Přidat účet</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="34"/>
         <source>Scan QR code instead</source>
-        <translation>Místo toho naskenovat QR kód</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="42"/>
         <source>Scan failed: %1</source>
-        <translation>Skenování selhalo: %1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="52"/>
         <source>Issuer</source>
-        <translation>Poskytovatel</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="53"/>
         <source>e.g. GitHub</source>
-        <translation>např. GitHub</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="61"/>
         <source>Account name</source>
-        <translation>Název účtu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="62"/>
         <source>e.g. user@example.com</source>
-        <translation>např. uzivatel@example.com</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="70"/>
         <source>Secret key</source>
-        <translation>Tajný klíč</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="71"/>
         <source>Base32 encoded secret</source>
-        <translation>Tajný klíč v Base32</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="80"/>
         <source>Not a valid Base32 secret (A–Z and 2–7 only)</source>
-        <translation>Neplatný klíč Base32 (pouze A–Z a 2–7)</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="88"/>
         <source>Digits</source>
-        <translation>Počet číslic</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="99"/>
         <source>Period (seconds)</source>
-        <translation>Interval (sekundy)</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="111"/>
         <source>Add account</source>
-        <translation>Přidat účet</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="120"/>
         <source>Account added</source>
-        <translation>Účet přidán</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AddAccountPage.qml" line="142"/>
         <source>Could not read that QR code</source>
-        <translation>QR kód se nepodařilo přečíst</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -152,79 +145,79 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
         <location filename="../src/backup.cpp" line="195"/>
         <location filename="../src/backup.cpp" line="202"/>
         <source>No accounts loaded</source>
-        <translation>Nejsou načteny žádné účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="215"/>
         <source>Enter a passphrase</source>
-        <translation>Zadejte heslo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="237"/>
         <source>There are no accounts to back up</source>
-        <translation>Nejsou žádné účty k zálohování</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="247"/>
         <source>Could not read random data</source>
-        <translation>Nepodařilo se získat náhodná data</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="256"/>
         <location filename="../src/backup.cpp" line="390"/>
         <source>Out of memory</source>
-        <translation>Nedostatek paměti</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="282"/>
         <source>Encryption failed</source>
-        <translation>Šifrování selhalo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="320"/>
         <source>There are no accounts to export</source>
-        <translation>Nejsou žádné účty k exportu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="329"/>
         <source>Cannot write %1: %2</source>
-        <translation>Nelze zapsat %1: %2</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="333"/>
         <source>Short write to %1: %2</source>
-        <translation>Neúplný zápis do %1: %2</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="353"/>
         <source>Cannot read %1: %2</source>
-        <translation>Nelze číst %1: %2</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="359"/>
         <location filename="../src/backup.cpp" line="364"/>
         <source>Not a SailAuth backup file</source>
-        <translation>Toto není záloha SailAuth</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="382"/>
         <source>This does not look like a SailAuth backup</source>
-        <translation>Soubor nevypadá jako záloha SailAuth</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="415"/>
         <source>Wrong passphrase or damaged file</source>
-        <translation>Nesprávné heslo nebo poškozený soubor</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="422"/>
         <source>Backup contents are damaged</source>
-        <translation>Obsah zálohy je poškozen</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/backup.cpp" line="451"/>
         <source>The backup contains no accounts</source>
-        <translation>Záloha neobsahuje žádné účty</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -232,85 +225,85 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="45"/>
         <source>Backup saved to Documents/%1</source>
-        <translation>Záloha uložena do Documents/%1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="46"/>
         <source>Export saved to Documents/%1</source>
-        <translation>Export uložen do Documents/%1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="62"/>
         <location filename="../qml/pages/BackupExportPage.qml" line="152"/>
         <source>Export</source>
-        <translation>Export</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="66"/>
         <location filename="../qml/pages/BackupExportPage.qml" line="71"/>
         <source>Format</source>
-        <translation>Formát</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="73"/>
         <source>Encrypted backup (.enc)</source>
-        <translation>Šifrovaná záloha (.enc)</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="74"/>
         <source>Plain text for other apps (.txt)</source>
-        <translation>Prostý text pro jiné aplikace (.txt)</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="81"/>
         <source>Write an encrypted copy of all accounts to this device&apos;s Documents folder, where the Files app can reach it.</source>
-        <translation>Uloží šifrovanou kopii všech účtů do složky Documents v zařízení, kde je dostupná aplikaci Soubory.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="82"/>
         <source>Write one otpauth:// URI per line — readable by GNOME Authenticator, FreeOTP+, Aegis and other apps.</source>
-        <translation>Zapíše jedno URI otpauth:// na řádek — čitelné v GNOME Authenticatoru, FreeOTP+, Aegis a dalších aplikacích.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="90"/>
         <source>File: Documents/%1</source>
-        <translation>Soubor: Documents/%1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="97"/>
         <location filename="../qml/pages/BackupExportPage.qml" line="105"/>
         <source>Passphrase</source>
-        <translation>Heslo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="106"/>
         <source>Encrypts the file</source>
-        <translation>Zašifruje soubor</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="116"/>
         <source>Repeat passphrase</source>
-        <translation>Zopakovat heslo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="117"/>
         <source>Must match</source>
-        <translation>Musí se shodovat</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="127"/>
         <source>Passphrases do not match</source>
-        <translation>Hesla se neshodují</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="135"/>
         <source>The backup opens only with this passphrase — there is no recovery if it is lost. Keep it somewhere safe.</source>
-        <translation>Zálohu lze otevřít pouze tímto heslem — při jeho ztrátě není možné heslo obnovit. Uložte jej na bezpečné místo.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupExportPage.qml" line="144"/>
         <source>Plain text is not encrypted: anyone who gets this file can generate your codes. Delete it after the other app has imported it.</source>
-        <translation>Prostý text není šifrovaný: kdokoli se k souboru dostane, může generovat vaše kódy. Po importu do jiné aplikace jej smažte.</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -318,64 +311,60 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message numerus="yes">
         <location filename="../qml/pages/BackupImportPage.qml" line="59"/>
         <source>%n account restored</source>
-        <translation>
-            <numerusform>%n účet obnoven</numerusform>
-            <numerusform></numerusform>
+        <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="62"/>
         <source>Nothing restored — duplicates or errors</source>
-        <translation>Nic nebylo obnoveno — duplicity nebo chyby</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="77"/>
         <source>Import backup</source>
-        <translation>Importovat zálohu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="83"/>
         <source>Restore accounts from a backup file this app exported. The passphrase you chose when exporting is required.</source>
-        <translation>Obnovte účty ze zálohy vytvořené touto aplikací. Je vyžadováno heslo zadané při exportu.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="90"/>
         <source>File</source>
-        <translation>Soubor</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="98"/>
         <source>Choose backup file</source>
-        <translation>Vybrat soubor se zálohou</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="103"/>
         <location filename="../qml/pages/BackupImportPage.qml" line="111"/>
         <source>Passphrase</source>
-        <translation>Heslo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="112"/>
         <source>The one used when exporting</source>
-        <translation>Heslo použité při exportu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="120"/>
         <source>Read backup</source>
-        <translation>Načíst zálohu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BackupImportPage.qml" line="127"/>
         <source>Accounts in backup</source>
-        <translation>Účty v záloze</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/pages/BackupImportPage.qml" line="160"/>
         <source>Restore %n account</source>
-        <translation>
-            <numerusform>Obnovit %n účet</numerusform>
-            <numerusform></numerusform>
+        <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
@@ -385,17 +374,17 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/ConfirmDeletePage.qml" line="20"/>
         <source>Delete account?</source>
-        <translation>Smazat účet?</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ConfirmDeletePage.qml" line="43"/>
         <source>Cancel</source>
-        <translation>Zrušit</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ConfirmDeletePage.qml" line="48"/>
         <source>Delete</source>
-        <translation>Smazat</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -403,7 +392,7 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/cover/CoverPage.qml" line="95"/>
         <source>No accounts yet</source>
-        <translation>Zatím žádné účty</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -411,57 +400,57 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="28"/>
         <source>Edit Account</source>
-        <translation>Upravit účet</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="36"/>
         <source>Issuer</source>
-        <translation>Poskytovatel</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="37"/>
         <source>e.g. GitHub</source>
-        <translation>např. GitHub</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="46"/>
         <source>Account name</source>
-        <translation>Název účtu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="47"/>
         <source>e.g. user@example.com</source>
-        <translation>např. uzivatel@example.com</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="56"/>
         <source>Secret key</source>
-        <translation>Tajný klíč</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="57"/>
         <source>Base32 encoded secret</source>
-        <translation>Tajný klíč v Base32</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="66"/>
         <source>Digits</source>
-        <translation>Počet číslic</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="77"/>
         <source>Period (seconds)</source>
-        <translation>Interval (sekundy)</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="89"/>
         <source>Save</source>
-        <translation>Uložit</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/EditAccountPage.qml" line="99"/>
         <source>Changes saved</source>
-        <translation>Změny uloženy</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -469,83 +458,79 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="23"/>
         <source>%1: no valid accounts found</source>
-        <translation>%1: nebyly nalezeny žádné platné účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/pages/ImportPage.qml" line="34"/>
         <source>%n account imported</source>
-        <translation>
-            <numerusform>%n účet importován</numerusform>
-            <numerusform></numerusform>
+        <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="37"/>
         <source>Nothing imported — duplicates or errors</source>
-        <translation>Nic nebylo importováno — duplicity nebo chyby</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="48"/>
         <source>File</source>
-        <translation>Soubor</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="65"/>
         <source>Import Accounts</source>
-        <translation>Importovat účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="71"/>
         <source>Import accounts from a backup file exported by another authenticator app (e.g. GNOME Authenticator, Aegis, FreeOTP+).</source>
-        <translation>Importujte účty ze zálohy exportované jinou autentizační aplikací (např. GNOME Authenticator, Aegis nebo FreeOTP+).</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="78"/>
         <source>From file</source>
-        <translation>Ze souboru</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="83"/>
         <source>Choose backup file</source>
-        <translation>Vybrat soubor se zálohou</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="89"/>
         <source>Select a .txt file of otpauth:// URIs or a .json backup from Aegis, andOTP or GNOME Authenticator.</source>
-        <translation>Vyberte soubor .txt s URI otpauth:// nebo zálohu .json z Aegis, andOTP či GNOME Authenticator.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="96"/>
         <source>From text</source>
-        <translation>Z textu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="102"/>
         <source>Paste otpauth:// URIs</source>
-        <translation>Vložte URI otpauth://</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="108"/>
         <source>Parse</source>
-        <translation>Zpracovat</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="110"/>
         <source>Text</source>
-        <translation>Text</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ImportPage.qml" line="114"/>
         <source>Found accounts</source>
-        <translation>Nalezené účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/pages/ImportPage.qml" line="150"/>
         <source>Import %n account</source>
-        <translation>
-            <numerusform>Importovat %n účet</numerusform>
-            <numerusform></numerusform>
+        <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
@@ -555,68 +540,68 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="47"/>
         <source>Search accounts</source>
-        <translation>Hledat účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="63"/>
         <source>Search</source>
-        <translation>Hledat</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="144"/>
         <source>Code copied</source>
-        <translation>Kód zkopírován</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="153"/>
         <source>Edit</source>
-        <translation>Upravit</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="164"/>
         <source>Delete</source>
-        <translation>Smazat</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="182"/>
         <source>No matches</source>
-        <translation>Žádné výsledky</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="182"/>
         <source>No accounts yet</source>
-        <translation>Zatím žádné účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="183"/>
         <source>Try a different search</source>
-        <translation>Zkuste jiné hledání</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="184"/>
         <source>Pull down to add an account</source>
-        <translation>Tažením dolů přidejte účet</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="189"/>
         <source>Add account</source>
-        <translation>Přidat účet</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="193"/>
         <source>Import accounts</source>
-        <translation>Importovat účty</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="197"/>
         <source>Settings</source>
-        <translation>Nastavení</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="201"/>
         <location filename="../qml/pages/MainPage.qml" line="208"/>
         <source>About</source>
-        <translation>O aplikaci</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -624,28 +609,28 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="43"/>
         <source>Camera capture failed</source>
-        <translation>Snímání z fotoaparátu selhalo</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="174"/>
         <location filename="../qml/pages/ScanPage.qml" line="193"/>
         <source>QR code scanned</source>
-        <translation>QR kód naskenován</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="194"/>
         <source>Point the camera at a QR code</source>
-        <translation>Namiřte fotoaparát na QR kód</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="204"/>
         <source>Enter the key manually</source>
-        <translation>Zadat klíč ručně</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/ScanPage.qml" line="214"/>
         <source>Not an authenticator QR code</source>
-        <translation>Toto není QR kód pro autentizátor</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -653,72 +638,72 @@ Všechny kódy a účty zůstávají ve vašem zařízení.</translation>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="21"/>
         <source>Settings</source>
-        <translation>Nastavení</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="26"/>
         <source>General</source>
-        <translation>Obecné</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="31"/>
         <source>Sound feedback</source>
-        <translation>Zvuková odezva</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="32"/>
         <source>Play a sound when a code is copied</source>
-        <translation>Přehrát zvuk při zkopírování kódu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="40"/>
         <source>Account order</source>
-        <translation>Řazení účtů</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="44"/>
         <source>Custom</source>
-        <translation>Původní pořadí</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="45"/>
         <source>A–Z</source>
-        <translation>A–Z</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="46"/>
         <source>Z–A</source>
-        <translation>Z–A</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="56"/>
         <source>Data</source>
-        <translation>Data</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="61"/>
         <source>Export backup</source>
-        <translation>Exportovat zálohu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="71"/>
         <source>Import backup</source>
-        <translation>Importovat zálohu</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="81"/>
         <source>Accounts are stored only in this device&apos;s app data directory. Nothing is uploaded anywhere.</source>
-        <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="88"/>
         <source>About</source>
-        <translation>O aplikaci</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="93"/>
         <source>About SailAuth</source>
-        <translation>O aplikaci SailAuth</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
