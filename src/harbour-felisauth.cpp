@@ -136,6 +136,25 @@ int main(int argc, char *argv[])
     backup.setAccountModel(&model);
 
     VaultKeyStore vaultKeyStore(&db);
+    vaultKeyStore.setLockSeconds(settings.lockSeconds());
+    QObject::connect(&settings, &Settings::lockSecondsChanged,
+                     &vaultKeyStore, &VaultKeyStore::setLockSeconds);
+    QObject::connect(&db, &Database::availabilityChanged, &clipboard, [&]() {
+        clipboard.setEnabled(db.isOpen());
+    });
+    QObject::connect(&vaultKeyStore, &VaultKeyStore::clipboardClearRequested,
+                     &clipboard, &ClipboardHelper::clearCopied);
+    QObject::connect(&vaultKeyStore, &VaultKeyStore::aboutToLock, &clipboard, [&]() {
+        clipboard.setEnabled(false);
+        accountFilter.setFilterText(QString());
+        qrFilter.cancel();
+    });
+    QObject::connect(app.data(), &QGuiApplication::aboutToQuit, &vaultKeyStore, [&]() {
+        clipboard.setEnabled(false);
+        clipboard.clearCopied();
+        qrFilter.cancel();
+        db.lock();
+    });
     QQmlContext *context = view->rootContext();
     context->setContextProperty("vaultKeyStore", &vaultKeyStore);
     context->setContextProperty("totp", &totp);

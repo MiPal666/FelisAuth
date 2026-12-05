@@ -34,9 +34,13 @@ Settings::Settings(QObject *parent)
     , m_settings(settingsFilePath(), QSettings::IniFormat)
     , m_soundEnabled(m_settings.value(kKeySoundEnabled, true).toBool())
     , m_sortMode(m_settings.value(kKeySortMode, 0).toInt())
+    , m_lockSeconds(m_settings.value(QStringLiteral("lockSeconds"), 30).toInt())
 {
     if (m_sortMode < 0 || m_sortMode > 2)
         m_sortMode = 0;
+
+    if (m_lockSeconds != 0 && m_lockSeconds != 30 && m_lockSeconds != 60 && m_lockSeconds != 300)
+        m_lockSeconds = 30;
 
     qDebug() << "settings file:" << m_settings.fileName();
 }
@@ -70,4 +74,15 @@ void Settings::setSortMode(int mode)
     m_sortMode = mode;
     m_settings.setValue(kKeySortMode, mode);
     emit sortModeChanged(mode);
+}
+
+void Settings::setLockSeconds(int seconds)
+{
+    if (seconds != 0 && seconds != 30 && seconds != 60 && seconds != 300) return;
+    if (m_lockSeconds == seconds) return;
+    m_lockSeconds = seconds;
+    m_settings.setValue(QStringLiteral("lockSeconds"), seconds);
+    m_settings.sync();
+    if (m_settings.status() != QSettings::NoError) qWarning("Could not save lock timeout");
+    emit lockSecondsChanged(seconds);
 }

@@ -17,6 +17,7 @@ class Settings : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool soundEnabled READ soundEnabled WRITE setSoundEnabled NOTIFY soundEnabledChanged)
+    Q_PROPERTY(int lockSeconds READ lockSeconds WRITE setLockSeconds NOTIFY lockSecondsChanged)
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
 
 public:
@@ -28,7 +29,11 @@ public:
     int sortMode() const;
     void setSortMode(int mode);
 
+    int lockSeconds() const { return m_lockSeconds; }
+    void setLockSeconds(int seconds);
+
 signals:
+    void lockSecondsChanged(int seconds);
     void soundEnabledChanged();
     void sortModeChanged(int mode);
 
@@ -38,6 +43,7 @@ private:
     QSettings m_settings;
     bool m_soundEnabled;
     int m_sortMode;
+    int m_lockSeconds;
 };
 
 #endif // SETTINGS_H

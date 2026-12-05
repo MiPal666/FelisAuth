@@ -8,11 +8,11 @@ Page {
     function clearPin() { pin.text = ""; confirm.text = ""; pin.focus = false; confirm.focus = false }
     property bool entered: false
     function updatePage() {
-        if (status !== PageStatus.Active || entered) return
+        if (status !== PageStatus.Active || entered || !vaultKeyStore.canEnter) return
         if (vaultKeyStore.state === "unlocked") {
             entered = true
             clearPin()
-            pageStack.replace(Qt.resolvedUrl("MainPage.qml"))
+            pageStack.replace(Qt.resolvedUrl("MainPage.qml"), {}, PageStackAction.Immediate)
         } else if (vaultKeyStore.state === "idle" && !vaultKeyStore.busy) {
             vaultKeyStore.load()
         }
@@ -24,6 +24,7 @@ Page {
     Connections {
         target: vaultKeyStore
         onChanged: page.updatePage()
+        onClearPinEntry: page.clearPin()
     }
     Connections {
         target: Qt.application
@@ -59,7 +60,7 @@ Page {
                 id: pin
                 width: parent.width
                 visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
-                enabled: vaultKeyStore.state === "missing" || vaultKeyStore.retrySeconds === 0
+                enabled: vaultKeyStore.canEnter && (vaultKeyStore.state === "missing" || vaultKeyStore.retrySeconds === 0)
                 label: qsTr("Six-digit PIN")
                 placeholderText: label
                 echoMode: TextInput.Password
@@ -86,7 +87,7 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
                 text: vaultKeyStore.state === "missing" ? qsTr("Create PIN") : qsTr("Unlock")
-                enabled: /^[0-9]{6}$/.test(pin.text) && (vaultKeyStore.state === "missing" ? pin.text === confirm.text : vaultKeyStore.retrySeconds === 0)
+                enabled: vaultKeyStore.canEnter && /^[0-9]{6}$/.test(pin.text) && (vaultKeyStore.state === "missing" ? pin.text === confirm.text : vaultKeyStore.retrySeconds === 0)
                 onClicked: {
                     var first = pin.text
                     var second = confirm.text
@@ -101,6 +102,7 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !vaultKeyStore.busy && (vaultKeyStore.state === "error" || vaultKeyStore.state === "idle")
                 text: qsTr("Retry")
+                enabled: vaultKeyStore.canEnter
                 onClicked: { page.clearPin(); vaultKeyStore.load() }
             }
         }

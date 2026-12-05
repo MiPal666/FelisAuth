@@ -165,6 +165,10 @@ Page {
 
         PullDownMenu {
             MenuItem {
+                text: qsTr("Lock vault")
+                onClicked: vaultKeyStore.lockNow()
+            }
+            MenuItem {
                 text: qsTr("Add account")
                 onClicked: pageStack.push(Qt.resolvedUrl("AddAccountPage.qml"))
             }

@@ -30,6 +30,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <sodium.h>
 #include <QImageReader>
 #include <QSize>
 #include <QStandardPaths>
@@ -104,6 +105,7 @@ QrFilter::QrFilter(QObject *parent)
 
 QrFilter::~QrFilter()
 {
+    cancel();
     if (m_fd >= 0)
         close(m_fd);
 }
@@ -123,6 +125,8 @@ void QrFilter::attachCamera(QObject *qmlCamera)
         return;
     }
 
+    cancel();
+    m_enabled = true;
     m_camera = qmlCamera;
     m_captureGroup = capture;
     m_resolutionDone = false;           // this camera still wants configuring
@@ -135,7 +139,11 @@ void QrFilter::attachCamera(QObject *qmlCamera)
     if (dir.isEmpty())
         dir = QDir::tempPath() + QLatin1String("/harbour-felisauth");
     QDir().mkpath(dir);
-    m_scanFilePath = dir + QLatin1String("/scan.jpg");
+    // Clean abandoned private captures from previous runs.
+    QDir cache(dir);
+    const auto stale = cache.entryList(QStringList() << QStringLiteral("scan.jpg") << QStringLiteral("felisauth-scan-*.jpg"), QDir::Files);
+    for (const QString &file : stale) cache.remove(file);
+    m_scanFilePath = dir + QStringLiteral("/felisauth-scan-%1-%2.jpg").arg(qint64(getpid())).arg(m_generation);
     QFile::remove(m_scanFilePath);
 
     std::fprintf(stderr,
@@ -253,6 +261,11 @@ bool QrFilter::configureResolution(QObject *capture)
 
 void QrFilter::submitImageFile(const QString &fileName)
 {
+    if (!m_enabled || fileName != m_scanFilePath) {
+        // Only remove our own current capture, not arbitrary supplied paths.
+        if (fileName == m_scanFilePath) QFile::remove(fileName);
+        return;
+    }
     // Every capture is logged: scans produce one file per second at most,
     // and the log shows how long each cycle takes.
     ++m_frames;
@@ -291,7 +304,7 @@ void QrFilter::submitImageFile(const QString &fileName)
 
 void QrFilter::submitFrame(const QImage &image)
 {
-    if (image.isNull())
+    if (!m_enabled || image.isNull())
         return;
 
     if (!m_busy.testAndSetOrdered(0, 1))
@@ -322,6 +335,7 @@ void QrFilter::submitFrame(const QImage &image)
                         size_t(stride));
     }
 
+    m_frameGeneration = m_generation;
     m_width = argb.width();
     m_height = argb.height();
     m_lastSubmit.start();
@@ -331,13 +345,23 @@ void QrFilter::submitFrame(const QImage &image)
 
 void QrFilter::submitPending()
 {
+    if (!m_enabled || m_frameGeneration != m_generation) {
+        if (!m_pixels.isEmpty()) sodium_memzero(m_pixels.data(), size_t(m_pixels.size()));
+        m_pixels.clear(); m_busy.storeRelease(0); return;
+    }
     const int fd = createFrameFd();
     if (fd < 0) {
+        if (!m_pixels.isEmpty()) sodium_memzero(m_pixels.data(), size_t(m_pixels.size()));
+        m_pixels.clear();
         m_busy.storeRelease(0);
         return;
     }
 
-    if (write(fd, m_pixels.constData(), size_t(m_pixels.size())) != ssize_t(m_pixels.size())) {
+    const int byteCount = m_pixels.size();
+    const bool written = write(fd, m_pixels.constData(), size_t(byteCount)) == ssize_t(byteCount);
+    sodium_memzero(m_pixels.data(), size_t(m_pixels.size()));
+    m_pixels.clear();
+    if (!written) {
         close(fd);
         m_busy.storeRelease(0);
         return;
@@ -359,7 +383,7 @@ void QrFilter::submitPending()
 
     QList<QVariant> arguments;
     arguments << QVariant::fromValue(QDBusUnixFileDescriptor(fd))
-              << QVariant::fromValue(quint32(m_pixels.size()))
+              << QVariant::fromValue(quint32(byteCount))
               << QVariant::fromValue(m_width)
               << QVariant::fromValue(m_height)
               << QVariant::fromValue(kPixelFormat);
@@ -369,6 +393,7 @@ void QrFilter::submitPending()
             new QDBusPendingCallWatcher(iface.asyncCallWithArgumentList(QLatin1String("decodeFromDescriptor"),
                                                                         arguments),
                                         this);
+    watcher->setProperty("scanGeneration", QVariant::fromValue(m_frameGeneration));
     connect(watcher, &QDBusPendingCallWatcher::finished,
             this, &QrFilter::callFinished);
 }
@@ -381,6 +406,9 @@ void QrFilter::callFinished(QDBusPendingCallWatcher *watcher)
     }
     m_busy.storeRelease(0);
 
+    if (!m_enabled || watcher->property("scanGeneration").toULongLong() != m_generation) {
+        watcher->deleteLater(); return;
+    }
     if (watcher->isError()) {
         // Most often the service still starting up on the first frame; the
         // next sample retries.
@@ -395,12 +423,24 @@ void QrFilter::callFinished(QDBusPendingCallWatcher *watcher)
             if (empty++ < 3)
                 std::fprintf(stderr, "[%s] QR decode returned no code\n", timestamp());
         } else {
-            std::fprintf(stderr, "[%s] QR decoded: %s\n", timestamp(),
-                         qPrintable(text));
+            // Never log a decoded URI: it can contain the TOTP secret.
             emit decoded(text);
         }
     }
     std::fflush(stderr);
 
     watcher->deleteLater();
+}
+
+void QrFilter::cancel()
+{
+    ++m_generation;
+    m_enabled = false;
+    m_camera.clear(); m_captureGroup.clear();
+    if (!m_pixels.isEmpty()) sodium_memzero(m_pixels.data(), size_t(m_pixels.size()));
+    m_pixels.clear();
+    if (!m_scanFilePath.isEmpty()) QFile::remove(m_scanFilePath);
+    if (m_fd >= 0) { close(m_fd); m_fd = -1; }
+    // Pending daemon replies are ignored by generation. The service may
+    // still have its own file descriptor and copies.
 }

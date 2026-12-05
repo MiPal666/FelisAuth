@@ -19,6 +19,11 @@ import "../components"
 Page {
     id: exportPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { passphrase.text = ""; confirm.text = ""; passphrase.focus = false; confirm.focus = false }
+    }
+
     signal done(string message)
 
     allowedOrientations: Orientation.Portrait

@@ -14,6 +14,11 @@ import "../components"
 Page {
     id: importPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { importPage.foundAccounts = []; textArea.text = ""; textArea.focus = false }
+    }
+
     property var foundAccounts: []
 
     allowedOrientations: Orientation.Portrait

@@ -4,6 +4,11 @@ import Sailfish.Silica 1.0
 Page {
     id: confirmPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { confirmPage.issuer = ""; confirmPage.name = ""; confirmPage.accountId = 0 }
+    }
+
     property bool deleteFailed: false
     property int accountId: 0
     property string issuer: ""

@@ -24,5 +24,12 @@ CoverBackground {
             color: Theme.primaryColor
             font.pixelSize: Theme.fontSizeMedium
         }
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: vaultKeyStore.state === "unlocked" ? qsTr("Unlocked") : qsTr("Locked")
+            color: Theme.secondaryColor
+            font.pixelSize: Theme.fontSizeSmall
+        }
     }
 }

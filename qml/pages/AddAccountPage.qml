@@ -12,6 +12,11 @@ import "../components"
 Page {
     id: addPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { issuerField.text = ""; nameField.text = ""; secretField.text = ""; secretField.focus = false }
+    }
+
     allowedOrientations: Orientation.Portrait
 
     SilicaFlickable {

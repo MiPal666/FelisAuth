@@ -16,6 +16,11 @@ import "../components"
 Page {
     id: backupImportPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { backupImportPage.foundAccounts = []; passphrase.text = ""; passphrase.focus = false }
+    }
+
     signal done(string message)
 
     property string filePath: ""

@@ -5,6 +5,11 @@ import "../components"
 Page {
     id: editPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { editPage.secret = ""; editPage.name = ""; editPage.issuer = ""; issuerField.text = ""; nameField.text = ""; secretField.text = ""; secretField.focus = false }
+    }
+
     property int accountId: 0
     property string issuer: ""
     property string name: ""

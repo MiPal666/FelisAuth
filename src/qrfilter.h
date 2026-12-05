@@ -63,6 +63,7 @@ public:
      * the system journal, which an app process cannot read back.
      */
     Q_INVOKABLE void attachCamera(QObject *qmlCamera);
+    Q_INVOKABLE void cancel();
 
     /**
      * Ask the camera for one still, written to the scanner's private cache
@@ -113,6 +114,9 @@ private:
     QByteArray m_pixels;       // tightly packed ARGB32 payload for submitPending()
     int m_width;
     int m_height;
+    bool m_enabled = false;
+    quint64 m_generation = 0;
+    quint64 m_frameGeneration = 0;
     int m_fd;                  // kept open until the service has read it
 };
 

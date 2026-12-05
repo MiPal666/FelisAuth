@@ -64,6 +64,14 @@ int AccountModel::count() const
 void AccountModel::refresh()
 {
     beginResetModel();
+    // Best effort: explicitly discard our own copies before refreshing.
+    for (QVariant &entry : m_accounts) {
+        QVariantMap map = entry.toMap();
+        entry.clear();
+        QString secret = map.take(QStringLiteral("secret")).toString();
+        secret.fill(QChar(0)); secret.clear();
+    }
+    m_accounts.clear();
     m_accounts = m_db->getAccounts();
     endResetModel();
     emit countChanged();

@@ -52,6 +52,29 @@ Page {
                 }
             }
 
+            SectionHeader { text: qsTr("Security") }
+            ComboBox {
+                id: lockTimeout
+                width: parent.width
+                label: qsTr("Lock when in background")
+                property var seconds: [0, 30, 60, 300]
+                currentIndex: seconds.indexOf(settings.lockSeconds)
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Immediately") }
+                    MenuItem { text: qsTr("30 seconds") }
+                    MenuItem { text: qsTr("1 minute") }
+                    MenuItem { text: qsTr("5 minutes") }
+                }
+                onCurrentIndexChanged: if (currentIndex >= 0 && currentIndex < seconds.length && settings.lockSeconds !== seconds[currentIndex]) settings.lockSeconds = seconds[currentIndex]
+            }
+            Label {
+                width: parent.width
+                text: qsTr("Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds or when locking.")
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                wrapMode: Text.WordWrap
+            }
+
             SectionHeader {
                 text: qsTr("Data")
             }

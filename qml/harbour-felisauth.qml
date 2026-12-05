@@ -6,6 +6,14 @@ ApplicationWindow {
     id: appWindow
 
     initialPage: Component { PinSetupPage {} }
+    Connections {
+        target: vaultKeyStore
+        onVaultLocked: {
+            pageStack.completeAnimation()
+            pageStack.clear()
+            pageStack.push(Qt.resolvedUrl("pages/PinSetupPage.qml"), {}, PageStackAction.Immediate)
+        }
+    }
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
 }

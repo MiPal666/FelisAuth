@@ -25,6 +25,11 @@ import "../components"
 Page {
     id: scanPage
 
+    Connections {
+        target: vaultKeyStore
+        onAboutToLock: { scanPage.succeeded = true; captureTimer.stop(); successTimer.stop(); camera.stop() }
+    }
+
     // Lets AddAccountPage tell a live scanner from one that was already popped.
     readonly property bool scannerPage: true
 
@@ -127,11 +132,12 @@ Page {
     }
 
     onStatusChanged: {
-        if (status === PageStatus.Active) {
+        if (status === PageStatus.Active && !succeeded && vaultKeyStore.state === "unlocked") {
             captureFailures = 0
             camera.start()
-        } else if (status === PageStatus.Inactive && !succeeded) {
+        } else if (status === PageStatus.Deactivating || status === PageStatus.Inactive) {
             camera.stop()
+            qrFilter.cancel()
         }
     }
 

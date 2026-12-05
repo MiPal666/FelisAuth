@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QTimer>
 
 class ClipboardHelper : public QObject
 {
@@ -13,6 +14,14 @@ public:
 
     Q_INVOKABLE void setText(const QString &text);
     Q_INVOKABLE QString text();
+    void setEnabled(bool enabled);
+    void clearCopied();
+private:
+    void forget();
+    QTimer m_timer;
+    QString m_copied;
+    bool m_enabled = false;
+    bool m_changing = false;
 };
 
 #endif // CLIPBOARDHELPER_H
