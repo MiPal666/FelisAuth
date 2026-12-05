@@ -4,6 +4,19 @@ import "../components"
 
 Page {
     id: settingsPage
+    readonly property bool preferencesPage: true
+    property string pendingFeedback: ""
+    property int pendingDuration: 3000
+    function showFeedback(message, duration) {
+        pendingFeedback = message; pendingDuration = duration
+        if (status === PageStatus.Active) displayFeedback()
+    }
+    function displayFeedback() {
+        if (pendingFeedback.length) { toast.show(pendingFeedback, pendingDuration); pendingFeedback = "" }
+    }
+    onStatusChanged: if (status === PageStatus.Active) displayFeedback()
+    Connections { target: vaultKeyStore; onAboutToLock: { pendingFeedback = ""; toast.clear() } }
+
 
     allowedOrientations: Orientation.Portrait
 
@@ -13,13 +26,11 @@ Page {
 
         Column {
             id: settingsColumn
-            width: parent.width - Theme.horizontalPageMargin * 2
-            x: Theme.horizontalPageMargin
+            width: parent.width
             spacing: Theme.paddingMedium
 
             PageHeader {
                 title: qsTr("Settings")
-                leftMargin: 0
             }
 
             SectionHeader {
@@ -32,24 +43,6 @@ Page {
                 description: qsTr("Play a sound when a code is copied")
                 checked: settings.soundEnabled
                 onCheckedChanged: settings.soundEnabled = checked
-            }
-
-            ComboBox {
-                id: sortModeCombo
-                width: parent.width
-                label: qsTr("Account order")
-                currentIndex: settings.sortMode
-
-                menu: ContextMenu {
-                    MenuItem { text: qsTr("Custom") }
-                    MenuItem { text: qsTr("A–Z") }
-                    MenuItem { text: qsTr("Z–A") }
-                }
-
-                onCurrentIndexChanged: {
-                    if (currentIndex !== settings.sortMode)
-                        settings.sortMode = currentIndex
-                }
             }
 
             SectionHeader { text: qsTr("Security") }
@@ -68,75 +61,54 @@ Page {
                 onCurrentIndexChanged: if (currentIndex >= 0 && currentIndex < seconds.length && settings.lockSeconds !== seconds[currentIndex]) settings.lockSeconds = seconds[currentIndex]
             }
             Label {
-                width: parent.width
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
                 text: qsTr("Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds, when the phone locks, or when you lock the vault manually.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 wrapMode: Text.WordWrap
             }
 
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Change PIN")
-                enabled: !vaultKeyStore.busy
+            ValueButton {
+                width: parent.width
+                label: qsTr("Change PIN")
+                description: qsTr("Change the PIN protecting your vault. Your accounts will remain unchanged.")
+                enabled: !vaultKeyStore.busy && vaultKeyStore.retrySeconds === 0
                 onClicked: pageStack.push(Qt.resolvedUrl("ChangePinPage.qml"))
             }
-
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: vaultKeyStore.busy; visible: running }
             Label {
-                width: parent.width
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
                 visible: vaultKeyStore.changeMessage.length > 0
                 text: vaultKeyStore.changeMessage
                 wrapMode: Text.WordWrap
                 color: Theme.highlightColor
-                font.pixelSize: Theme.fontSizeExtraSmall
             }
-
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: vaultKeyStore.retrySeconds > 0; text: qsTr("Try again in %1 s").arg(vaultKeyStore.retrySeconds); color: Theme.secondaryColor }
             SectionHeader { text: qsTr("Import and export") }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Import accounts")
+            ValueButton {
+                width: parent.width
+                label: qsTr("Import accounts")
+                description: qsTr("Add accounts or replace the entire vault")
                 onClicked: pageStack.push(Qt.resolvedUrl("ImportPage.qml"))
             }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Export accounts")
-                enabled: accountModel.count > 0
-                onClicked: {
-                    var page = pageStack.push(Qt.resolvedUrl("BackupExportPage.qml"))
-                    page.done.connect(function(message) { toast.show(message) })
-                }
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Restore accounts")
-                onClicked: {
-                    var page = pageStack.push(Qt.resolvedUrl("BackupImportPage.qml"), {restoreMode: true})
-                    page.done.connect(function(message) { toast.show(message) })
-                }
-            }
-
-            Label {
+            ValueButton {
                 width: parent.width
+                label: qsTr("Export accounts")
+                description: qsTr("Transfer accounts or create a backup")
+                enabled: accountModel.count > 0
+                onClicked: pageStack.push(Qt.resolvedUrl("BackupExportPage.qml"))
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
                 text: qsTr("Accounts are stored only in this device's app data directory. Nothing is uploaded anywhere.")
                 color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
-            }
-
-            SectionHeader {
-                text: qsTr("About")
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("About FelisAuth")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
             }
         }
     }
-
     Toast { id: toast }
 }

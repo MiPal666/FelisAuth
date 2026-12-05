@@ -352,7 +352,16 @@ QVariantMap Importer::readRestoreText(const QString &filePath)
     if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > limit) return result;
     const QByteArray bytes = file.read(limit + 1);
     if (file.error() != QFile::NoError || !file.atEnd() || bytes.size() > limit) return result;
-    QString text = QString::fromUtf8(bytes);
+    return readRestoreContent(QString::fromUtf8(bytes));
+}
+
+QVariantMap Importer::readRestoreContent(QString text)
+{
+    QVariantMap result;
+    result["ok"] = false;
+    result["error"] = tr("Invalid or unsupported restore file. No accounts were changed.");
+    result["accounts"] = QVariantList();
+    if (!m_db || !m_db->isOpen() || text.size() > 16 * 1024 * 1024) return result;
     if (text.startsWith(QChar(0xFEFF))) text.remove(0, 1);
     if (text.contains(QChar(0xFFFD))) return result;
     QVariantList accounts;

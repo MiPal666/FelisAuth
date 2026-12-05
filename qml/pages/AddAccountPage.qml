@@ -1,168 +1,71 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "../components"
-
-/*
- * Add an account by typing its details.
- *
- * No tab bar: Sailfish's TabBar is a private Silica type (Harbour disallows
- * Sailfish.Silica.private), so scanning lives on its own page instead, one
- * push away from this form.
- */
-Page {
-    id: addPage
-
-    Connections {
-        target: vaultKeyStore
-        onAboutToLock: { issuerField.text = ""; nameField.text = ""; secretField.text = ""; secretField.focus = false }
-    }
-
+Dialog {
+    id: form
+    property bool editing: false
+    property int accountId: 0
+    property string issuer: ""
+    property string name: ""
+    property string secret: ""
+    property int digits: 6
+    property int period: 30
     allowedOrientations: Orientation.Portrait
-
+    canAccept: vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter && totp.validateSecret(secretField.text)
+               && (digitsField.text === "6" || digitsField.text === "8") && /^[0-9]+$/.test(periodField.text)
+               && Number(periodField.text) >= 5 && Number(periodField.text) <= 300
+    function wipe() { issuer = ""; name = ""; secret = ""; issuerField.text = ""; nameField.text = ""; secretField.text = ""; reveal.checked = false; revealTimer.stop() }
+    QtObject { id: reveal; property bool checked: false }
+    Timer { id: revealTimer; interval: 15000; onTriggered: reveal.checked = false }
+    Connections { target: vaultKeyStore; onAboutToLock: form.wipe() }
+    Connections { target: Qt.application; onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) { reveal.checked = false; revealTimer.stop() } }
+    onDone: {
+        if (result === DialogResult.Accepted && canAccept) {
+            var ok = editing ? accountModel.updateAccount(accountId, issuerField.text.trim(), nameField.text.trim(), secretField.text.trim(), Number(digitsField.text), Number(periodField.text))
+                             : accountModel.addAccount(issuerField.text.trim(), nameField.text.trim(), secretField.text.trim(), Number(digitsField.text), Number(periodField.text))
+            var dest = pageStack.find(function(p) { return p.accountListPage === true })
+            if (dest) dest.showFeedback(ok ? (editing ? qsTr("Changes saved") : qsTr("Account added")) : qsTr("Could not save encrypted vault"), ok ? 3000 : 0)
+        }
+        wipe()
+    }
     SilicaFlickable {
         anchors.fill: parent
-        contentHeight: formColumn.height + Theme.paddingLarge
-
+        contentHeight: fields.height + Theme.paddingLarge
         Column {
-            id: formColumn
-            width: parent.width - Theme.horizontalPageMargin * 2
-            x: Theme.horizontalPageMargin
+            id: fields
+            width: parent.width
             spacing: Theme.paddingMedium
-
-            PageHeader {
-                title: qsTr("Add Account")
-                leftMargin: 0
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Scan QR code instead")
-                onClicked: {
-                    // Silica would only show its generic error page if the
-                    // scanner failed to compile, so surface the real reason.
-                    var scanner = Qt.createComponent("ScanPage.qml")
-                    if (scanner.status === Component.Error) {
-                        var why = scanner.errorString()
-                        console.error("ScanPage failed to load:", why)
-                        toast.show(qsTr("Scan failed: %1").arg(
-                                   why.length > 90 ? why.slice(0, 90) + "…" : why))
-                    } else {
-                        pageStack.push(scanner)
+            DialogHeader { title: form.editing ? qsTr("Edit Account") : qsTr("New account"); acceptText: qsTr("Save") }
+            TextField { id: issuerField; width: parent.width; label: qsTr("Issuer"); placeholderText: label; text: form.issuer; EnterKey.iconSource: "image://theme/icon-m-enter-next"; EnterKey.onClicked: nameField.forceActiveFocus() }
+            TextField { id: nameField; width: parent.width; label: qsTr("Account name"); placeholderText: label; text: form.name; EnterKey.iconSource: "image://theme/icon-m-enter-next"; EnterKey.onClicked: secretField.forceActiveFocus() }
+            Row {
+                width: parent.width
+                TextField {
+                    id: secretField
+                    width: parent.width - eye.width
+                    label: qsTr("Secret key")
+                    placeholderText: qsTr("Base32 encoded secret")
+                    text: form.secret
+                    echoMode: reveal.checked ? TextInput.Normal : TextInput.Password
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase
+                    EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                    EnterKey.onClicked: digitsField.forceActiveFocus()
+                }
+                IconButton {
+                    id: eye
+                    width: Theme.itemSizeSmall
+                    height: secretField.height
+                    icon.source: "image://theme/" + (reveal.checked ? "icon-splus-hide-password" : "icon-splus-show-password")
+                    onClicked: {
+                        reveal.checked = !reveal.checked
+                        if (reveal.checked) revealTimer.restart(); else revealTimer.stop()
                     }
                 }
             }
-
-            TextField {
-                id: issuerField
-                label: qsTr("Issuer")
-                placeholderText: qsTr("e.g. GitHub")
-                width: parent.width
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: nameField.focus = true
-            }
-
-            TextField {
-                id: nameField
-                label: qsTr("Account name")
-                placeholderText: qsTr("e.g. user@example.com")
-                width: parent.width
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: secretField.focus = true
-            }
-
-            TextField {
-                id: secretField
-                label: qsTr("Secret key")
-                placeholderText: qsTr("Base32 encoded secret")
-                width: parent.width
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: digitsField.focus = true
-            }
-
-            Label {
-                width: parent.width
-                visible: secretField.text.length > 0 && !totp.validateSecret(secretField.text)
-                text: qsTr("Not a valid Base32 secret (A–Z and 2–7 only)")
-                color: Theme.errorColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                wrapMode: Text.WordWrap
-            }
-
-            TextField {
-                id: digitsField
-                label: qsTr("Digits")
-                placeholderText: "6"
-                width: parent.width
-                inputMethodHints: Qt.ImhDigitsOnly
-                text: "6"
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: periodField.focus = true
-            }
-
-            TextField {
-                id: periodField
-                label: qsTr("Period (seconds)")
-                placeholderText: "30"
-                width: parent.width
-                inputMethodHints: Qt.ImhDigitsOnly
-                text: "30"
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: saveButton.focus = true
-            }
-
-            Button {
-                id: saveButton
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Add account")
-                enabled: totp.validateSecret(secretField.text)
-                onClicked: {
-                    var digits = parseInt(digitsField.text) || 6
-                    var period = parseInt(periodField.text) || 30
-                    if (!accountModel.addAccount(issuerField.text.trim(),
-                                            nameField.text.trim(),
-                                            secretField.text.trim(),
-                                            digits, period)) {
-                        toast.show(qsTr("Could not save encrypted vault"))
-                        return
-                    }
-                    toast.show(qsTr("Account added"))
-                    pageStack.pop()
-                }
-            }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: secretField.text.length > 0 && !totp.validateSecret(secretField.text); text: qsTr("Not a valid Base32 secret (A–Z and 2–7 only)"); color: Theme.errorColor; wrapMode: Text.WordWrap }
+            TextField { id: digitsField; width: parent.width; label: qsTr("Digits"); text: String(form.digits); inputMethodHints: Qt.ImhDigitsOnly; EnterKey.iconSource: "image://theme/icon-m-enter-next"; EnterKey.onClicked: periodField.forceActiveFocus() }
+            TextField { id: periodField; width: parent.width; label: qsTr("Period (seconds)"); text: String(form.period); inputMethodHints: Qt.ImhDigitsOnly; EnterKey.iconSource: "image://theme/icon-m-enter-close"; EnterKey.onClicked: { focus = false; Qt.inputMethod.hide() } }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; text: qsTr("Digits: 6 or 8. Period: 5–300 seconds."); color: Theme.secondaryColor; wrapMode: Text.WordWrap }
         }
+        VerticalScrollDecorator {}
     }
-
-    /*
-     * A code ScanPage decoded belongs to this form: fill it in. Nothing pops
-     * here — the scanner closes itself after showing "QR code scanned", and
-     * a toast fired below surfaces once it is gone.
-     */
-    function applyScannedCode(text) {
-        if (text.indexOf("otpauth://") !== 0)
-            return
-
-        var top = pageStack.currentPage
-        if (!top || top.scannerPage !== true)
-            return
-
-        var parsed = importer.parseText(text)
-        if (parsed.length === 0) {
-            toast.show(qsTr("Could not read that QR code"))
-            return
-        }
-
-        var account = parsed[0]
-        issuerField.text = account.issuer
-        nameField.text = account.name
-        secretField.text = account.secret
-        digitsField.text = account.digits
-        periodField.text = account.period
-    }
-
-    Connections {
-        target: qrFilter
-        onDecoded: addPage.applyScannedCode(text)
-    }
-
-    Toast { id: toast }
 }

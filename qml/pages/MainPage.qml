@@ -11,6 +11,19 @@ import "../components"
  */
 Page {
     id: mainPage
+    readonly property bool accountListPage: true
+    property string pendingFeedback: ""
+    property int pendingDuration: 3000
+    function showFeedback(message, duration) {
+        pendingFeedback = message; pendingDuration = duration
+        if (status === PageStatus.Active) displayFeedback()
+    }
+    function displayFeedback() {
+        if (pendingFeedback.length) { toast.show(pendingFeedback, pendingDuration); pendingFeedback = "" }
+    }
+    onStatusChanged: if (status === PageStatus.Active) displayFeedback()
+    Connections { target: vaultKeyStore; onAboutToLock: { pendingFeedback = ""; toast.clear() } }
+
 
     Column {
         id: fixedHeader
@@ -70,6 +83,7 @@ Page {
                 Label {
                     width: parent.width
                     text: model.issuer.length > 0 ? model.issuer : model.name
+                    textFormat: Text.PlainText
                     color: Theme.primaryColor
                     font.pixelSize: Theme.fontSizeMedium
                     truncationMode: TruncationMode.Fade
@@ -79,6 +93,7 @@ Page {
                     width: parent.width
                     visible: text.length > 0
                     text: model.name
+                    textFormat: Text.PlainText
                     color: Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeSmall
                     truncationMode: TruncationMode.Fade
@@ -126,7 +141,7 @@ Page {
 
             onClicked: {
                 clipboardHelper.setText(model.code)
-                toast.show(qsTr("Code copied"))
+                toast.show(qsTr("Code copied"), 2000)
                 if (settings.soundEnabled) {
                     copyPlayer.seek(0)
                     copyPlayer.play()
@@ -144,6 +159,10 @@ Page {
                         digits: model.digits,
                         period: model.period
                     })
+                }
+                MenuItem {
+                    text: qsTr("Show QR code")
+                    onClicked: pageStack.push(Qt.resolvedUrl("AccountQrPage.qml"), { accountId: model.accountId, issuer: model.issuer, accountName: model.name })
                 }
                 MenuItem {
                     text: qsTr("Delete")
@@ -164,33 +183,16 @@ Page {
         }
 
         PullDownMenu {
+            MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
+            MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml")) }
+            MenuItem { text: qsTr("Lock vault"); onClicked: vaultKeyStore.lockNow() }
             MenuItem {
-                text: qsTr("Lock vault")
-                onClicked: vaultKeyStore.lockNow()
+                text: qsTr("Sort accounts") + ": " + (settings.sortMode === 1 ? qsTr("A–Z") : settings.sortMode === 2 ? qsTr("Z–A") : qsTr("Custom"))
+                onClicked: settings.sortMode = (settings.sortMode + 1) % 3
             }
-            MenuItem {
-                text: qsTr("Add account")
-                onClicked: pageStack.push(Qt.resolvedUrl("AddAccountPage.qml"))
-            }
-            MenuItem {
-                text: qsTr("Import accounts")
-                onClicked: pageStack.push(Qt.resolvedUrl("ImportPage.qml"))
-            }
-            MenuItem {
-                text: qsTr("Settings")
-                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
-            }
-            MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
-            }
-        }
-
-        PushUpMenu {
-            MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
-            }
+            MenuItem { text: qsTr("Import accounts"); onClicked: pageStack.push(Qt.resolvedUrl("ImportPage.qml")) }
+            MenuItem { text: qsTr("New account manually"); onClicked: pageStack.push(Qt.resolvedUrl("AddAccountPage.qml")) }
+            MenuItem { text: qsTr("New account from QR code"); onClicked: pageStack.push(Qt.resolvedUrl("ScanPage.qml")) }
         }
     }
 

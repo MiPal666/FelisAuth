@@ -1,70 +1,29 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-
-Page {
-    id: confirmPage
-
-    Connections {
-        target: vaultKeyStore
-        onAboutToLock: { confirmPage.issuer = ""; confirmPage.name = ""; confirmPage.accountId = 0 }
-    }
-
-    property bool deleteFailed: false
+Dialog {
+    id: page
     property int accountId: 0
     property string issuer: ""
     property string name: ""
-
     allowedOrientations: Orientation.Portrait
-
-    Column {
-        anchors.centerIn: parent
-        width: parent.width - Theme.horizontalPageMargin * 2
-        spacing: Theme.paddingLarge
-
-        Label {
-            width: parent.width
-            text: qsTr("Delete account?")
-            color: Theme.primaryColor
-            font.pixelSize: Theme.fontSizeLarge
-            horizontalAlignment: Text.AlignHCenter
+    canAccept: accountId > 0 && vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter
+    Connections { target: vaultKeyStore; onAboutToLock: { page.accountId = 0; page.issuer = ""; page.name = "" } }
+    onDone: {
+        if (result === DialogResult.Accepted && canAccept) {
+            var ok = accountModel.deleteAccount(accountId)
+            var dest = pageStack.find(function(p) { return p.accountListPage === true })
+            if (dest) dest.showFeedback(ok ? qsTr("Account deleted") : qsTr("Could not save encrypted vault"), ok ? 3000 : 0)
         }
-
-        Label {
-            width: parent.width
-            text: confirmPage.issuer.length > 0
-                  ? confirmPage.issuer + (confirmPage.name.length > 0
-                                          ? "\n" + confirmPage.name : "")
-                  : confirmPage.name
-            color: Theme.secondaryColor
-            font.pixelSize: Theme.fontSizeMedium
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-        }
-
-        Label {
-            width: parent.width
-            visible: confirmPage.deleteFailed
-            text: qsTr("Could not save encrypted vault")
-            color: Theme.errorColor
-            wrapMode: Text.WordWrap
-        }
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.paddingLarge
-
-            Button {
-                text: qsTr("Cancel")
-                onClicked: pageStack.pop()
-            }
-
-            Button {
-                text: qsTr("Delete")
-                onClicked: {
-                    if (accountModel.deleteAccount(confirmPage.accountId)) pageStack.pop()
-                    else confirmPage.deleteFailed = true
-                }
-            }
+        issuer = ""; name = ""; accountId = 0
+    }
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: column.height + Theme.paddingLarge
+        Column {
+            id: column; width: parent.width; spacing: Theme.paddingLarge
+            DialogHeader { title: qsTr("Delete account?"); acceptText: qsTr("Delete") }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; text: page.issuer + (page.name.length ? "\n" + page.name : ""); color: Theme.highlightColor; wrapMode: Text.WordWrap; textFormat: Text.PlainText }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; text: qsTr("This cannot be undone. Without a backup or another recovery method you may lose access to this account."); color: Theme.secondaryColor; wrapMode: Text.WordWrap }
         }
     }
 }

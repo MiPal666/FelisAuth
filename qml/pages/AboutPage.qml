@@ -113,7 +113,7 @@ Page {
             }
             Label {
                 width: parent.width
-                text: qsTr("Includes libsodium (ISC license).")
+                text: qsTr("Includes libsodium (ISC license) and QRCode for JavaScript (MIT license).")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 horizontalAlignment: Text.AlignHCenter

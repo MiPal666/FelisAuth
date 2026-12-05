@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 
-Page {
+Dialog {
     id: page
     allowedOrientations: Orientation.Portrait
     backNavigation: !vaultKeyStore.busy
@@ -9,9 +9,14 @@ Page {
         oldPin.text = ""; newPin.text = ""; confirmation.text = ""
         oldPin.focus = false; newPin.focus = false; confirmation.focus = false
     }
-    onStatusChanged: {
-        if (status === PageStatus.Active) vaultKeyStore.beginPinChange()
-        if (status === PageStatus.Deactivating) clearFields()
+    canAccept: oldPin.enabled && /^[0-9]{6}$/.test(oldPin.text) && /^[0-9]{6}$/.test(newPin.text) && newPin.text !== oldPin.text && newPin.text === confirmation.text
+    onOpened: { vaultKeyStore.beginPinChange(); oldPin.forceActiveFocus(); Qt.inputMethod.show() }
+    onDone: {
+        if (result === DialogResult.Accepted && canAccept) {
+            var a = oldPin.text; var b = newPin.text; var c = confirmation.text
+            clearFields(); vaultKeyStore.changePin(a, b, c); a = ""; b = ""; c = ""
+        }
+        clearFields()
     }
     Connections {
         target: vaultKeyStore
@@ -29,7 +34,7 @@ Page {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             spacing: Theme.paddingMedium
-            PageHeader { title: qsTr("Change PIN"); leftMargin: 0 }
+            DialogHeader { title: qsTr("Change PIN"); acceptText: qsTr("Change") }
             Label {
                 width: parent.width
                 text: qsTr("Change the PIN protecting your vault. Your accounts will remain unchanged.")
@@ -46,6 +51,8 @@ Page {
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: vaultKeyStore.busy; visible: running }
             TextField {
                 id: oldPin
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: newPin.forceActiveFocus()
                 width: parent.width
                 visible: !vaultKeyStore.changeDone
                 enabled: !vaultKeyStore.busy && vaultKeyStore.canEnter && vaultKeyStore.retrySeconds === 0
@@ -57,6 +64,8 @@ Page {
             }
             TextField {
                 id: newPin
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: confirmation.forceActiveFocus()
                 width: parent.width
                 visible: !vaultKeyStore.changeDone
                 enabled: oldPin.enabled
@@ -68,6 +77,8 @@ Page {
             }
             TextField {
                 id: confirmation
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: { focus = false; Qt.inputMethod.hide() }
                 width: parent.width
                 visible: !vaultKeyStore.changeDone
                 enabled: oldPin.enabled
@@ -83,24 +94,7 @@ Page {
                 text: qsTr("Try again in %1 s").arg(vaultKeyStore.retrySeconds)
                 color: Theme.secondaryColor
             }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: !vaultKeyStore.changeDone
-                text: qsTr("Change PIN")
-                enabled: oldPin.enabled && /^[0-9]{6}$/.test(oldPin.text) && /^[0-9]{6}$/.test(newPin.text) && newPin.text !== oldPin.text && newPin.text === confirmation.text
-                onClicked: {
-                    var a = oldPin.text; var b = newPin.text; var c = confirmation.text
-                    page.clearFields()
-                    vaultKeyStore.changePin(a, b, c)
-                    a = ""; b = ""; c = ""
-                }
-            }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: vaultKeyStore.changeDone && !vaultKeyStore.busy
-                text: qsTr("Done")
-                onClicked: pageStack.pop()
-            }
         }
+        VerticalScrollDecorator {}
     }
 }

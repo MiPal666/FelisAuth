@@ -1,9 +1,10 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Sailfish.Pickers 1.0
 import "../components"
 
 // Selected/all accounts export.
-Page {
+Dialog {
     id: exportPage
 
     Connections {
@@ -11,14 +12,21 @@ Page {
         onAboutToLock: { exportPage.selectedIds = []; passphrase.text = ""; confirm.text = ""; passphrase.focus = false; confirm.focus = false }
     }
 
-    signal done(string message)
 
     allowedOrientations: Orientation.Portrait
 
     property bool encrypted: formatBox.currentIndex === 0
     property bool allAccounts: scopeBox.currentIndex === 0
     property var selectedIds: []
-    property string targetPath: backup.transferPath(encrypted, false)
+    property string originalPath: backup.transferPath(encrypted, false)
+    property string folder: backup.transferPath(true, false).replace(/\/[^/]+$/, "")
+    property string targetPath: folder + "/" + originalPath.substring(originalPath.lastIndexOf('/') + 1)
+    canAccept: readyToExport && folder.length > 0
+    Component { id: folderPicker; FolderPickerDialog { onAccepted: if (vaultKeyStore.state === "unlocked" && selectedPath.length) exportPage.folder = selectedPath } }
+    onDone: {
+        if (result === DialogResult.Accepted && canAccept) exportNow()
+        passphrase.text = ""; confirm.text = ""; selectedIds = []; plainWarning.checked = false
+    }
     property bool readyToExport: vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter
                                  && (allAccounts ? accountModel.count > 0 : selectedIds.length > 0)
                                  && (encrypted ? passphrase.text.length > 0 && passphrase.text === confirm.text : plainWarning.checked)
@@ -39,14 +47,8 @@ Page {
         if (!readyToExport) return
         var error = backup.saveExport(targetPath, encrypted ? passphrase.text : "",
                                       encrypted, allAccounts, selectedIds)
-        if (error.length > 0) {
-            toast.show(error)
-        } else {
-            passphrase.text = ""
-            confirm.text = ""
-            exportPage.done(qsTr("Export saved to Documents/%1").arg(fileName()))
-            pageStack.pop()
-        }
+        var dest = pageStack.find(function(p) { return p.preferencesPage === true })
+        if (dest) dest.showFeedback(error.length ? error : qsTr("Export saved: %1").arg(targetPath), error.length ? 0 : 5000)
     }
 
     SilicaFlickable {
@@ -59,15 +61,14 @@ Page {
             width: parent.width - Theme.horizontalPageMargin * 2
             spacing: Theme.paddingMedium
 
-            PageHeader {
-                title: qsTr("Export accounts")
-                leftMargin: 0
-            }
+            DialogHeader { title: qsTr("Export accounts"); acceptText: qsTr("Export") }
 
             SectionHeader { text: qsTr("Format") }
 
             ComboBox {
                 id: formatBox
+                currentIndex: 0
+                onCurrentIndexChanged: if (plainWarning) plainWarning.checked = false
                 width: parent.width
                 label: qsTr("Format")
                 menu: ContextMenu {
@@ -84,14 +85,6 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
-            }
-
-            Label {
-                width: parent.width
-                text: qsTr("File: Documents/%1").arg(exportPage.fileName())
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                truncationMode: TruncationMode.Fade
             }
 
             ComboBox {
@@ -134,6 +127,9 @@ Page {
                 }
             }
 
+            SectionHeader { text: qsTr("Location") }
+            ValueButton { width: parent.width; label: qsTr("Destination folder"); value: exportPage.folder; onClicked: pageStack.push(folderPicker) }
+            Label { width: parent.width; text: qsTr("File: %1").arg(exportPage.fileName()); color: Theme.secondaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
             SectionHeader {
                 text: qsTr("Passphrase")
                 visible: exportPage.encrypted
@@ -160,7 +156,7 @@ Page {
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
                 EnterKey.enabled: exportPage.readyToExport
-                EnterKey.onClicked: exportPage.exportNow()
+                EnterKey.onClicked: { focus = false; Qt.inputMethod.hide() }
             }
 
             Label {
@@ -198,14 +194,7 @@ Page {
                 checked: false
             }
 
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Export accounts")
-                enabled: exportPage.readyToExport
-                onClicked: exportPage.exportNow()
-            }
         }
+        VerticalScrollDecorator {}
     }
-
-    Toast { id: toast }
 }

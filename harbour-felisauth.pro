@@ -71,7 +71,9 @@ QML_FILES = \
     qml/pages/PinSetupPage.qml \
     qml/pages/ChangePinPage.qml \
     qml/pages/BackupExportPage.qml \
-    qml/pages/BackupImportPage.qml \
+    qml/pages/ResetVaultPage.qml \
+    qml/pages/AccountQrPage.qml \
+    qml/components/QrCode.js \
     qml/pages/AboutPage.qml
 
 OTHER_FILES += \

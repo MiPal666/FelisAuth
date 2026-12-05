@@ -327,3 +327,39 @@ bool Database::accountExists(const QString &secret) {
         if (entry.toMap().value(QStringLiteral("secret")).toString() == secret) return true;
     return false;
 }
+
+// Additive import: same exact normalized-secret identity for preview and commit.
+// A single authenticated write avoids partial import on disk failure.
+QVariantMap Database::mergePreview(const QVariantList &accounts, bool commit)
+{
+    QVariantMap result;
+    result["ok"] = false; result["added"] = 0; result["duplicates"] = 0;
+    if (!m_open || accounts.isEmpty()) return result;
+    auto normal = [](QString secret) {
+        secret = secret.toUpper(); secret.remove('='); secret.remove(' '); secret.remove('-'); return secret;
+    };
+    QVariantList rows = m_accounts;
+    QSet<QString> seen;
+    int id = 0, added = 0, duplicates = 0;
+    for (const QVariant &entry : rows) {
+        const QVariantMap map = entry.toMap();
+        seen.insert(normal(map.value("secret").toString()));
+        id = qMax(id, map.value("id").toInt());
+    }
+    for (const QVariant &entry : accounts) {
+        const QVariantMap map = entry.toMap();
+        const QString secret = normal(map.value("secret").toString());
+        bool digitsOk = false, periodOk = false;
+        const int digits = map.value("digits").toInt(&digitsOk), period = map.value("period").toInt(&periodOk);
+        if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
+            !digitsOk || !periodOk || (digits != 6 && digits != 8) || period < 5 || period > 300) return result;
+        if (seen.contains(secret)) { ++duplicates; continue; }
+        if (id == std::numeric_limits<int>::max()) return result;
+        seen.insert(secret);
+        rows.append(account(++id, map.value("issuer").toString(), map.value("name").toString(), secret, digits, period));
+        ++added;
+    }
+    if (commit && added && !replaceAccounts(rows)) return result;
+    result["ok"] = true; result["added"] = added; result["duplicates"] = duplicates;
+    return result;
+}

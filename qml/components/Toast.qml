@@ -1,50 +1,34 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-
-/*
- * Transient in-app feedback bubble ("Code copied", "3 accounts imported").
- *
- * Deliberately not a Nemo.Notifications banner: those land in the system
- * events view, which would fill up every time a code is copied.
- *
- * Usage: add `Toast { id: toast }` to a Page and call `toast.show("text")`.
- */
 Rectangle {
     id: toast
-
     property string message: ""
-
-    function show(text) {
-        toast.message = text
-        timer.restart()
+    function show(text, duration) {
+        timer.stop(); message = text
+        timer.interval = duration === undefined ? 3000 : duration
+        if (timer.interval > 0) timer.restart()
     }
-
+    function clear() { timer.stop(); message = "" }
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
     anchors.bottomMargin: Theme.paddingLarge
-
-    width: toastLabel.width + Theme.paddingLarge * 2
-    height: toastLabel.height + Theme.paddingMedium
-
+    width: Math.min(parent.width - 2 * Theme.horizontalPageMargin, toastLabel.implicitWidth + 2 * Theme.paddingLarge)
+    height: toastLabel.height + 2 * Theme.paddingMedium
     radius: Theme.paddingSmall
     color: Theme.highlightBackgroundColor
-    opacity: (timer.running && toast.message.length > 0) ? 1.0 : 0.0
-    visible: opacity > 0.0
-
-    Behavior on opacity {
-        NumberAnimation { duration: 200 }
-    }
-
+    z: 100
+    visible: message.length > 0
     Label {
         id: toastLabel
         anchors.centerIn: parent
+        width: parent.width - 2 * Theme.paddingLarge
         text: toast.message
         color: Theme.primaryColor
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: Theme.fontSizeMedium
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
     }
-
-    Timer {
-        id: timer
-        interval: 1800
-    }
+    MouseArea { anchors.fill: parent; onClicked: toast.clear() }
+    Timer { id: timer; interval: 3000; onTriggered: toast.clear() }
 }

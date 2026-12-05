@@ -44,6 +44,7 @@ public:
 
     // Target path for the next export: ~/Documents/SailAuth-backup-<stamp>.enc
     Q_INVOKABLE QString defaultBackupPath() const;
+    Q_INVOKABLE QString accountUri(int id) const;
 
     // Target path for the next plain-text export:
     // ~/Documents/SailAuth-export-<stamp>.txt

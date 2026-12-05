@@ -1,174 +1,100 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
-import "../components"
-
-/*
- * Import accounts from otpauth:// URIs — either from a file another
- * authenticator exported, or pasted straight into the text area.
- *
- * The file picker is pushed as a page (FilePickerPage is a Page, not a
- * Dialog: there is no open()). It pops itself once a selection is made and
- * reports it through selectedContentProperties.
- */
-Page {
-    id: importPage
-
-    Connections {
-        target: vaultKeyStore
-        onAboutToLock: { importPage.foundAccounts = []; textArea.text = ""; textArea.focus = false }
-    }
-
-    property var foundAccounts: []
-
+Dialog {
+    id: page
     allowedOrientations: Orientation.Portrait
-
-    function applyAccounts(accounts, source) {
-        foundAccounts = []
-        importResults.visible = false
-        if (accounts.length === 0) {
-            toast.show(qsTr("%1: no valid accounts found").arg(source))
-            return
-        }
-        foundAccounts = accounts
-        importResults.visible = true
+    property bool encrypted: formatBox.currentIndex === 0
+    property bool pasted: formatBox.currentIndex === 2
+    property bool replaceMode: modeBox.currentIndex === 1
+    property string filePath: ""
+    property var found: []
+    property bool verified: false
+    property int added: 0
+    property int duplicates: 0
+    property string errorMessage: ""
+    property bool initializing: true
+    property bool clearing: false
+    property int focusTries: 0
+    property var mainDestination: null
+    readonly property bool ready: vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter
+    canAccept: ready && verified && found.length > 0 && (!replaceMode || replaceWarning.checked)
+    acceptDestination: mainDestination
+    acceptDestinationAction: PageStackAction.Pop
+    Component.onCompleted: { mainDestination = pageStack.find(function(p) { return p.accountListPage === true }); initializing = false }
+    function invalidate() { found = []; verified = false; added = 0; duplicates = 0; replaceWarning.checked = false; errorMessage = "" }
+    function clearSensitive() { focusTimer.stop(); pasteTimer.stop(); clearing = true; invalidate(); passphrase.text = ""; pastedText.text = ""; passphrase.focus = false; pastedText.focus = false; clearing = false }
+    Connections { target: vaultKeyStore; onAboutToLock: page.clearSensitive() }
+    function fileChosen(path) {
+        if (!ready) return
+        invalidate(); filePath = path; passphrase.text = ""
+        if (encrypted) { focusTries = 0; focusTimer.restart() }
+        else readSource()
     }
-
-    function doImport() {
-        var added = importer.importAccounts(foundAccounts)
-        if (added > 0) {
-            accountModel.refresh()
-            toast.show(qsTr("%n account imported", "", added))
-            pageStack.pop()
-        } else {
-            toast.show(qsTr("Nothing imported — duplicates or errors"))
+    function readSource(keepFocus) {
+        invalidate()
+        if (!ready || (!pasted && !filePath.length) || (encrypted && !passphrase.text.length)) return
+        var r
+        if (encrypted) r = replaceMode ? backup.openRestore(filePath, passphrase.text) : backup.openBackup(filePath, passphrase.text)
+        else if (replaceMode) r = pasted ? importer.readRestoreContent(pastedText.text) : importer.readRestoreText(filePath)
+        else { var a = pasted ? importer.parseText(pastedText.text) : importer.parseFile(filePath); r = {ok: a.length > 0, accounts: a, error: qsTr("No valid accounts found")} }
+        if (!r.ok || !r.accounts.length) { errorMessage = r.error || qsTr("No valid accounts found"); return }
+        if (!replaceMode) {
+            var stats = database.mergePreview(r.accounts, false)
+            if (!stats.ok) { errorMessage = qsTr("Invalid accounts. No accounts were changed."); return }
+            added = stats.added; duplicates = stats.duplicates
         }
+        found = r.accounts; verified = true
+        if (!keepFocus) { passphrase.focus = false; pastedText.focus = false; Qt.inputMethod.hide() }
     }
-
-    Component {
-        id: filePickerComponent
-
-        FilePickerPage {
-            onSelectedContentPropertiesChanged: {
-                if (selectedContentProperties) {
-                    importPage.applyAccounts(importer.parseFile(
-                                                 selectedContentProperties.filePath), qsTr("File"))
-                }
+    function formatChanged() {
+        if (initializing) return
+        clearSensitive(); filePath = ""
+    }
+    function modeChanged() {
+        if (initializing) return
+        invalidate()
+        if (!encrypted || passphrase.text.length) readSource(pasted)
+    }
+    onDone: {
+        if (result === DialogResult.Accepted && canAccept) {
+            var ok = false; var message = ""
+            if (replaceMode) {
+                ok = importer.restoreAccounts(found)
+                if (ok) message = qsTr("Restored %1 accounts").arg(found.length)
+            } else {
+                var stats = database.mergePreview(found, true)
+                ok = stats.ok
+                if (ok) message = qsTr("Imported %1 accounts; skipped %2 duplicates").arg(stats.added).arg(stats.duplicates)
             }
+            if (ok) accountModel.refresh()
+            if (mainDestination) mainDestination.showFeedback(ok ? message : qsTr("Could not save encrypted vault"), ok ? 5000 : 0)
         }
+        clearSensitive()
     }
-
+    Timer { id: focusTimer; interval: 250; onTriggered: if (page.ready && page.encrypted && page.filePath.length) { if (pageStack.currentPage === page) { passphrase.forceActiveFocus(); Qt.inputMethod.show() } else if (++page.focusTries < 8) restart() } }
+    Timer { id: pasteTimer; interval: 250; onTriggered: if (page.pasted && page.ready) page.readSource(true) }
+    Component { id: picker; FilePickerPage { onSelectedContentPropertiesChanged: if (selectedContentProperties) page.fileChosen(selectedContentProperties.filePath) } }
     SilicaFlickable {
         anchors.fill: parent
-        contentHeight: importColumn.height + Theme.paddingLarge
-
+        contentHeight: column.height + Theme.paddingLarge
         Column {
-            id: importColumn
-            width: parent.width - Theme.horizontalPageMargin * 2
-            x: Theme.horizontalPageMargin
-            spacing: Theme.paddingMedium
-
-            PageHeader {
-                title: qsTr("Import Accounts")
-                leftMargin: 0
-            }
-
-            Label {
-                width: parent.width
-                text: qsTr("Import accounts from a backup file exported by another authenticator app (e.g. GNOME Authenticator, Aegis, FreeOTP+).")
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeSmall
-                wrapMode: Text.WordWrap
-            }
-
-            SectionHeader {
-                text: qsTr("From file")
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Choose backup file")
-                onClicked: pageStack.push(filePickerComponent)
-            }
-
-            Label {
-                width: parent.width
-                text: qsTr("Select a .txt file of otpauth:// URIs or a .json backup from Aegis, andOTP or GNOME Authenticator.")
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                wrapMode: Text.WordWrap
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Import encrypted file")
-                onClicked: {
-                    var page = pageStack.push(Qt.resolvedUrl("BackupImportPage.qml"))
-                    page.done.connect(function(message) { toast.show(message) })
-                }
-            }
-
-            SectionHeader {
-                text: qsTr("From text")
-            }
-
-            TextArea {
-                id: textArea
-                width: parent.width
-                label: qsTr("Paste otpauth:// URIs")
-                placeholderText: "otpauth://totp/..."
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Parse")
-                enabled: textArea.text.length > 0
-                onClicked: importPage.applyAccounts(importer.parseText(textArea.text), qsTr("Text"))
-            }
-
-            SectionHeader {
-                text: qsTr("Found accounts")
-                visible: importResults.visible
-            }
-
-            Column {
-                id: importResults
-                width: parent.width
-                visible: false
-                spacing: Theme.paddingSmall
-
-                Repeater {
-                    id: importResultsList
-                    model: importPage.foundAccounts
-
-                    delegate: ListItem {
-                        width: importResults.width
-                        contentHeight: Theme.itemSizeSmall
-
-                        Label {
-                            anchors.left: parent.left
-                            anchors.leftMargin: Theme.horizontalPageMargin
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - Theme.horizontalPageMargin * 2
-                            text: (modelData.issuer.length > 0
-                                   ? modelData.issuer + " — " : "") + modelData.name
-                            color: Theme.primaryColor
-                            font.pixelSize: Theme.fontSizeSmall
-                            truncationMode: TruncationMode.Fade
-                        }
-                    }
-                }
-            }
-
-            Button {
-                id: importButton
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Import %n account", "", importPage.foundAccounts.length)
-                visible: importResults.visible
-                onClicked: importPage.doImport()
-            }
+            id: column; width: parent.width; spacing: Theme.paddingMedium
+            DialogHeader { title: qsTr("Import accounts"); acceptText: page.replaceMode ? qsTr("Restore") : qsTr("Import") }
+            ComboBox { id: formatBox; currentIndex: 0; width: parent.width; label: qsTr("Format"); menu: ContextMenu { MenuItem { text: qsTr("Encrypted file (.enc)") } MenuItem { text: qsTr("Plain file (.txt / .json)") } MenuItem { text: qsTr("OTP URI text") } }
+                onCurrentIndexChanged: page.formatChanged() }
+            ValueButton { width: parent.width; visible: !page.pasted; label: qsTr("File"); value: page.filePath.length ? page.filePath.substring(page.filePath.lastIndexOf('/') + 1) : qsTr("Choose file"); onClicked: pageStack.push(picker) }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: !page.pasted && page.filePath.length > 0; text: page.filePath; wrapMode: Text.Wrap; color: Theme.secondaryColor; textFormat: Text.PlainText }
+            TextField { id: passphrase; width: parent.width; visible: page.encrypted && page.filePath.length > 0; label: qsTr("Passphrase"); placeholderText: label; echoMode: TextInput.Password; inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData; EnterKey.enabled: text.length > 0; EnterKey.iconSource: "image://theme/icon-m-enter-accept"; EnterKey.onClicked: page.readSource(); onTextChanged: if (!page.initializing && !page.clearing) page.invalidate() }
+            TextArea { id: pastedText; width: parent.width; visible: page.pasted; label: qsTr("Paste otpauth:// URIs"); placeholderText: "otpauth://totp/..."; inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData; onTextChanged: if (!page.initializing && !page.clearing) { page.invalidate(); pasteTimer.restart() } }
+            ComboBox { id: modeBox; currentIndex: 0; width: parent.width; label: qsTr("Import mode"); menu: ContextMenu { MenuItem { text: qsTr("Add to existing accounts") } MenuItem { text: qsTr("Replace all accounts") } }
+                onCurrentIndexChanged: page.modeChanged() }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; text: page.replaceMode ? qsTr("All existing accounts will be replaced. PIN and settings remain unchanged. Plain restoration requires OTP URI text.") : qsTr("New accounts are added; duplicates are skipped."); color: Theme.secondaryColor; wrapMode: Text.WordWrap }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: page.errorMessage.length > 0; text: page.errorMessage; color: Theme.errorColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+            SectionHeader { text: qsTr("Summary"); visible: page.verified }
+            Label { x: Theme.horizontalPageMargin; width: parent.width - 2*x; visible: page.verified; text: qsTr("Existing accounts: %1").arg(accountModel.count) + "\n" + qsTr("Accounts in file: %1").arg(page.found.length) + (page.replaceMode ? "" : "\n" + qsTr("Duplicates: %1").arg(page.duplicates) + "\n" + qsTr("New accounts: %1").arg(page.added)) + "\n" + qsTr("Resulting accounts: %1").arg(page.replaceMode ? page.found.length : accountModel.count + page.added); color: Theme.primaryColor; wrapMode: Text.WordWrap }
+            TextSwitch { id: replaceWarning; width: parent.width; visible: page.verified && page.replaceMode; text: qsTr("I understand that all %1 existing accounts will be replaced.").arg(accountModel.count) }
         }
+        VerticalScrollDecorator {}
     }
-
-    Toast { id: toast }
 }

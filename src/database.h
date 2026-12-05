@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QString>
 #include <QLockFile>
 #include <memory>
@@ -33,6 +34,7 @@ public:
     Q_INVOKABLE bool deleteAccount(int id);
     bool restoreAccounts(const QVariantList &accounts);
     Q_INVOKABLE bool accountExists(const QString &secret);
+    Q_INVOKABLE QVariantMap mergePreview(const QVariantList &accounts, bool commit);
 signals:
     void availabilityChanged();
 private:

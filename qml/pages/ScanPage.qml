@@ -4,9 +4,8 @@ import QtMultimedia 5.6
 import "../components"
 
 /*
- * QR viewfinder. Pushed from AddAccountPage; popping returns to the manual
- * form, so there is deliberately no tab bar here — TabBar lives in
- * Sailfish.Silica.private, which Harbour does not allow.
+ * QR viewfinder. Opened directly from the main pulley menu.
+ * A valid scan replaces this page with the shared account editor.
  *
  * Decoding does NOT go through VideoOutput's `filters`: the camera service on
  * this device offers no renderer control, so VideoOutput uses Qt's overlay
@@ -15,9 +14,8 @@ import "../components"
  * branch, the same path the gallery uses for photos — into a private cache
  * file (qrFilter.requestCapture()), and hands each written file back via
  * imageSaved (the preview signal imageCaptured never fires on this device;
- * only file captures are guaranteed). A decoded otpauth URI fills
- * AddAccountPage's form (it owns the form), but the scanner closes itself
- * only after saying so — an instant, silent pop read as "the scan failed".
+ * only file captures are guaranteed). A valid decoded otpauth URI
+ * opens a prefilled account dialog after a short visual confirmation.
  *
  * Focus runs continuously on purpose: stills taken with focus latched at
  * startup came out soft as the phone moved, and soft stills do not decode.
@@ -27,17 +25,20 @@ Page {
 
     Connections {
         target: vaultKeyStore
-        onAboutToLock: { scanPage.succeeded = true; captureTimer.stop(); successTimer.stop(); camera.stop() }
+        onAboutToLock: { scanPage.scanned = null; scanPage.succeeded = true; captureTimer.stop(); successTimer.stop(); camera.stop() }
     }
 
-    // Lets AddAccountPage tell a live scanner from one that was already popped.
-    readonly property bool scannerPage: true
+    Connections {
+        target: Qt.application
+        onStateChanged: if (Qt.application.state === Qt.ApplicationActive && scanPage.succeeded && scanPage.scanned) successTimer.restart()
+    }
 
     allowedOrientations: Orientation.Portrait
 
     // Set once an otpauth code decoded: stops the camera, flips the reticle
     // green and delays the pop so the confirmation is actually seen.
     property bool succeeded: false
+    property var scanned: null
 
     // Consecutive capture failures, so a broken camera says so once instead
     // of silently never scanning.
@@ -125,8 +126,10 @@ Page {
         id: successTimer
         interval: 1600
         onTriggered: {
-            if (pageStack.currentPage === scanPage) {
-                pageStack.pop()
+            if (pageStack.currentPage === scanPage && scanPage.scanned && vaultKeyStore.state === "unlocked" && vaultKeyStore.canEnter) {
+                var a = scanPage.scanned
+                scanPage.scanned = null
+                pageStack.replace(Qt.resolvedUrl("AddAccountPage.qml"), { issuer: a.issuer, name: a.name, secret: a.secret, digits: a.digits, period: a.period })
             }
         }
     }
@@ -203,26 +206,15 @@ Page {
         }
     }
 
-    Button {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.paddingLarge * 5
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: qsTr("Enter the key manually")
-        onClicked: pageStack.pop()
-    }
-
     Connections {
         target: qrFilter
 
         onDecoded: {
-            if (text.indexOf("otpauth://") !== 0) {
-                // Anything else is a code we cannot use; keep scanning.
-                toast.show(qsTr("Not an authenticator QR code"))
-            } else {
-                // AddAccountPage fills its form; the scanner confirms and
-                // closes itself via succeed().
-                scanPage.succeed()
-            }
+            if (scanPage.succeeded || pageStack.currentPage !== scanPage || vaultKeyStore.state !== "unlocked" || !vaultKeyStore.canEnter) return
+            var parsed = importer.parseText(text)
+            if (text.indexOf("otpauth://totp/") !== 0 || parsed.length !== 1) { toast.show(qsTr("Not an authenticator QR code")); return }
+            scanPage.scanned = parsed[0]
+            scanPage.succeed()
         }
     }
 

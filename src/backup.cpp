@@ -540,3 +540,25 @@ QVariantMap Backup::readBackup(const QString &filePath, const QString &passphras
     result.insert(QStringLiteral("accounts"), accounts);
     return result;
 }
+
+QString Backup::accountUri(int id) const
+{
+    if (!m_model) return QString();
+    for (int i = 0; i < m_model->rowCount(); ++i) {
+        const QModelIndex idx = m_model->index(i, 0);
+        if (m_model->data(idx, AccountModel::IdRole).toInt() != id) continue;
+        QVariantMap entry;
+        entry["issuer"] = m_model->data(idx, AccountModel::IssuerRole);
+        entry["name"] = m_model->data(idx, AccountModel::NameRole);
+        entry["secret"] = m_model->data(idx, AccountModel::SecretRole);
+        entry["digits"] = m_model->data(idx, AccountModel::DigitsRole);
+        entry["period"] = m_model->data(idx, AccountModel::PeriodRole);
+        QString secret = entry.value("secret").toString().toUpper();
+        secret.remove('='); secret.remove(' '); secret.remove('-');
+        const int digits = entry.value("digits").toInt(), period = entry.value("period").toInt();
+        if (secret.size() < 8 || secret.contains(QRegExp(QStringLiteral("[^A-Z2-7]"))) ||
+            (digits != 6 && digits != 8) || period < 5 || period > 300) return QString();
+        return otpauthLine(entry);
+    }
+    return QString();
+}
