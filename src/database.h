@@ -17,9 +17,14 @@ public:
     // Only prepares the private directory and acquires the process lock.
     bool initialize();
     bool hasVault() const;
+    bool resetPending() const;
+    bool beginReset();
+    bool eraseResetData();
+    bool finishReset();
     bool unlock(const FaVault::Key &key, QString &error);
     void lock();
     bool isOpen() const { return m_open; }
+    bool matchesKey(const FaVault::Key &key) const;
     Q_INVOKABLE QVariantList getAccounts();
     Q_INVOKABLE bool addAccount(const QString &issuer, const QString &name,
                                  const QString &secret, int digits, int period);

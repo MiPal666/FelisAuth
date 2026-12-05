@@ -6,6 +6,8 @@ Page {
     id: page
     allowedOrientations: Orientation.Portrait
     function clearPin() { pin.text = ""; confirm.text = ""; pin.focus = false; confirm.focus = false }
+    property bool confirmReset: false
+    function clearEntry() { clearPin(); confirmReset = false }
     property bool entered: false
     function updatePage() {
         if (status !== PageStatus.Active || entered || !vaultKeyStore.canEnter) return
@@ -19,16 +21,16 @@ Page {
     }
     onStatusChanged: {
         if (status === PageStatus.Active) updatePage()
-        if (status === PageStatus.Deactivating) clearPin()
+        if (status === PageStatus.Deactivating) clearEntry()
     }
     Connections {
         target: vaultKeyStore
         onChanged: page.updatePage()
-        onClearPinEntry: page.clearPin()
+        onClearPinEntry: page.clearEntry()
     }
     Connections {
         target: Qt.application
-        onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) page.clearPin()
+        onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) page.clearEntry()
     }
     SilicaFlickable {
         anchors.fill: parent
@@ -41,7 +43,8 @@ Page {
             PageHeader { title: "FelisAuth"; leftMargin: 0 }
             Label {
                 width: parent.width
-                text: vaultKeyStore.state === "missing" ? qsTr("Create a PIN to protect your accounts.") : qsTr("Unlock your encrypted vault.")
+                text: vaultKeyStore.state === "resetPending" ? qsTr("Vault reset") :
+                      vaultKeyStore.state === "missing" ? qsTr("Create a PIN to protect your accounts.") : qsTr("Unlock your encrypted vault.")
                 color: Theme.secondaryColor
                 wrapMode: Text.WordWrap
             }
@@ -59,7 +62,7 @@ Page {
             TextField {
                 id: pin
                 width: parent.width
-                visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
+                visible: !page.confirmReset && !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
                 enabled: vaultKeyStore.canEnter && (vaultKeyStore.state === "missing" || vaultKeyStore.retrySeconds === 0)
                 label: qsTr("Six-digit PIN")
                 placeholderText: label
@@ -70,7 +73,7 @@ Page {
             TextField {
                 id: confirm
                 width: parent.width
-                visible: !vaultKeyStore.busy && vaultKeyStore.state === "missing"
+                visible: !page.confirmReset && !vaultKeyStore.busy && vaultKeyStore.state === "missing"
                 label: qsTr("Repeat PIN")
                 placeholderText: label
                 echoMode: TextInput.Password
@@ -79,13 +82,13 @@ Page {
             }
             Label {
                 width: parent.width
-                visible: vaultKeyStore.state === "locked" && vaultKeyStore.retrySeconds > 0
+                visible: !page.confirmReset && vaultKeyStore.state === "locked" && vaultKeyStore.retrySeconds > 0
                 text: qsTr("Try again in %1 s").arg(vaultKeyStore.retrySeconds)
                 color: Theme.secondaryColor
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
+                visible: !page.confirmReset && !vaultKeyStore.busy && (vaultKeyStore.state === "missing" || vaultKeyStore.state === "locked")
                 text: vaultKeyStore.state === "missing" ? qsTr("Create PIN") : qsTr("Unlock")
                 enabled: vaultKeyStore.canEnter && /^[0-9]{6}$/.test(pin.text) && (vaultKeyStore.state === "missing" ? pin.text === confirm.text : vaultKeyStore.retrySeconds === 0)
                 onClicked: {
@@ -100,10 +103,38 @@ Page {
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: !vaultKeyStore.busy && (vaultKeyStore.state === "error" || vaultKeyStore.state === "idle")
+                visible: !page.confirmReset && !vaultKeyStore.busy && (vaultKeyStore.state === "error" || vaultKeyStore.state === "idle")
                 text: qsTr("Retry")
                 enabled: vaultKeyStore.canEnter
                 onClicked: { page.clearPin(); vaultKeyStore.load() }
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !page.confirmReset && !vaultKeyStore.busy &&
+                         (vaultKeyStore.state === "locked" || vaultKeyStore.state === "error" || vaultKeyStore.state === "resetPending")
+                enabled: vaultKeyStore.canEnter
+                text: vaultKeyStore.state === "resetPending" ? qsTr("Finish vault reset") : qsTr("Forgot PIN?")
+                onClicked: { page.clearPin(); page.confirmReset = true }
+            }
+            Label {
+                width: parent.width
+                visible: page.confirmReset && !vaultKeyStore.busy
+                text: qsTr("All local accounts and their protected keys will be permanently removed. Without an existing backup or other recovery method, you may lose access to your accounts. Exported backup files are not deleted. This action cannot be undone.")
+                color: Theme.errorColor
+                wrapMode: Text.WordWrap
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: page.confirmReset && !vaultKeyStore.busy
+                text: qsTr("Cancel")
+                onClicked: page.confirmReset = false
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: page.confirmReset && !vaultKeyStore.busy
+                enabled: vaultKeyStore.canEnter
+                text: qsTr("Delete all accounts")
+                onClicked: { page.confirmReset = false; vaultKeyStore.resetVault() }
             }
         }
     }

@@ -19,6 +19,8 @@ class VaultKeyStore : public QObject {
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(bool canEnter READ canEnter NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
+    Q_PROPERTY(QString changeMessage READ changeMessage NOTIFY changed)
+    Q_PROPERTY(bool changeDone READ changeDone NOTIFY changed)
     Q_PROPERTY(int retrySeconds READ retrySeconds NOTIFY changed)
 public:
     explicit VaultKeyStore(Database *db, QObject *parent = nullptr);
@@ -31,7 +33,12 @@ public:
     Q_INVOKABLE void createPin(const QString &pin, const QString &confirmation);
     Q_INVOKABLE void verifyPin(const QString &pin);
     Q_INVOKABLE void leave();
+    Q_INVOKABLE void beginPinChange();
+    Q_INVOKABLE void changePin(const QString &oldPin, const QString &newPin, const QString &confirmation);
+    QString changeMessage() const { return m_changeMessage; }
+    bool changeDone() const { return m_changeDone; }
     Q_INVOKABLE void lockNow();
+    Q_INVOKABLE void resetVault();
     bool canEnter() const;
     void setLockSeconds(int seconds);
 signals:
@@ -60,6 +67,16 @@ private:
     quint64 m_displayGeneration = 0, m_tkGeneration = 0;
     void finish(const QString &state, const QString &message);
     void readStored(bool verifyWrite);
+    void finishChange(const QString &message, bool done = false);
+    void storeReplacement();
+    void verifyReplacement();
+    void cleanupInactive(bool changedPin);
+    void deleteResetSlot(int slot);
+    void finishReset(const QString &message, bool success);
+    int m_slot = 0;
+    QByteArray m_replacement;
+    QString m_changeMessage;
+    bool m_changeDone = false;
     bool persistAttempts(int failures, qint64 deadline);
     Database *m_db;
     Sailfish::Secrets::SecretManager m_manager;

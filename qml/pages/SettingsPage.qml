@@ -69,10 +69,26 @@ Page {
             }
             Label {
                 width: parent.width
-                text: qsTr("Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds or when locking.")
+                text: qsTr("Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds, when the phone locks, or when you lock the vault manually.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 wrapMode: Text.WordWrap
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Change PIN")
+                enabled: !vaultKeyStore.busy
+                onClicked: pageStack.push(Qt.resolvedUrl("ChangePinPage.qml"))
+            }
+
+            Label {
+                width: parent.width
+                visible: vaultKeyStore.changeMessage.length > 0
+                text: vaultKeyStore.changeMessage
+                wrapMode: Text.WordWrap
+                color: Theme.highlightColor
+                font.pixelSize: Theme.fontSizeExtraSmall
             }
 
             SectionHeader {

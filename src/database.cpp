@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QSet>
+#include <QStringList>
 #include <QVariantMap>
 #include <limits>
 #include <sodium.h>
@@ -22,6 +23,7 @@ const qint64 maxEnvelope = 16 * 1024 * 1024 + 48;
 const QString vaultName = QStringLiteral("/felisauth.vault");
 const QString legacyName = QStringLiteral("/felisauth.db");
 const QString markerName = QStringLiteral("/vault-initialized");
+const QString resetName = QStringLiteral("/vault-reset-pending");
 
 void wipe(QByteArray &bytes) {
     if (!bytes.isEmpty()) sodium_memzero(bytes.data(), size_t(bytes.size()));
@@ -106,7 +108,39 @@ bool Database::initialize() {
     return true;
 }
 bool Database::hasVault() const {
-    return !m_dir.isEmpty() && (present(m_dir + vaultName) || present(m_dir + markerName));
+    return !m_dir.isEmpty() && (present(m_dir + vaultName) || present(m_dir + markerName) || resetPending());
+}
+bool Database::resetPending() const {
+    return !m_dir.isEmpty() && present(m_dir + resetName);
+}
+bool Database::beginReset() {
+    if (!m_lock || !m_lock->isLocked() || m_open) return false;
+    if (resetPending()) {
+        const QFileInfo info(m_dir + resetName);
+        return info.isFile() && !info.isSymLink();
+    }
+    // Record intent before deleting any key or account data. Never implicitly
+    // unlock or create a vault while a confirmed reset is incomplete.
+    return atomicWrite(m_dir + resetName, QByteArray("1\n"));
+}
+bool Database::eraseResetData() {
+    if (!m_lock || !m_lock->isLocked() || m_open || !resetPending()) return false;
+    // This is an explicitly destructive reset, not a migration or recovery.
+    const QStringList names = {vaultName, markerName, legacyName,
+                               legacyName + "-journal", legacyName + "-wal", legacyName + "-shm"};
+    for (const QString &name : names) {
+        const QString path = m_dir + name;
+        if (present(path) && !QFile::remove(path)) return false;
+    }
+    return true;
+}
+bool Database::finishReset() {
+    if (!m_lock || !m_lock->isLocked() || m_open || !resetPending()) return false;
+    // Caller has confirmed both Secrets slots are absent and settings reset.
+    return QFile::remove(m_dir + resetName);
+}
+bool Database::matchesKey(const FaVault::Key &key) const {
+    return m_open && sodium_memcmp(m_key.data(), key.data(), key.size()) == 0;
 }
 void Database::lock() {
     m_open = false;
@@ -187,7 +221,7 @@ bool Database::read(const FaVault::Key &key, QVariantList &accounts) const {
     return ok;
 }
 bool Database::unlock(const FaVault::Key &key, QString &error) {
-    if (!m_lock || !m_lock->isLocked() || m_open) {
+    if (!m_lock || !m_lock->isLocked() || m_open || resetPending()) {
         error = tr("Cannot access the vault directory."); return false;
     }
     const QString legacy = m_dir + legacyName;

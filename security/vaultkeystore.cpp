@@ -5,6 +5,7 @@
 #include <Secrets/secret.h>
 #include <Secrets/storesecretrequest.h>
 #include <Secrets/storedsecretrequest.h>
+#include <Secrets/deletesecretrequest.h>
 #include <QDateTime>
 #include <QGuiApplication>
 #include <QDBusConnection>
@@ -14,6 +15,8 @@
 #include <QDBusServiceWatcher>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
 #include <algorithm>
 #include <string>
 #include <sodium.h>
@@ -21,14 +24,35 @@
 using namespace Sailfish::Secrets;
 namespace {
 const QByteArray magic("FAKEY1");
-Secret::Identifier keyId() {
-    return Secret::Identifier(QStringLiteral("FelisAuth/vault-key-v1"), QString(),
+Secret::Identifier keyId(int slot) {
+    return Secret::Identifier(slot == 0 ? QStringLiteral("FelisAuth/vault-key-v1") : QStringLiteral("FelisAuth/vault-key-v1-b"), QString(),
                               QStringLiteral("org.sailfishos.secrets.plugin.storage.sqlite"));
 }
 QString attemptsPath() {
     const QString dir = QDir::homePath() + QStringLiteral("/.config/harbour.felisauth/harbour-felisauth");
     QDir().mkpath(dir);
     return dir + QStringLiteral("/pin-security.conf");
+}
+QString slotPath() { return QFileInfo(attemptsPath()).absolutePath() + QStringLiteral("/pin-key-slot"); }
+int readSlot() {
+    const QString path = slotPath();
+    const QFileInfo info(path);
+    if (!info.exists() && !info.isSymLink()) return 0; // pre-rotation installations
+    if (!info.isFile() || info.isSymLink()) return -1;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return -1;
+    const QByteArray bytes = f.read(3);
+    if (f.error() != QFile::NoError || !f.atEnd()) return -1;
+    return bytes == "0\n" ? 0 : bytes == "1\n" ? 1 : -1;
+}
+bool writeSlot(int slot) {
+    QSaveFile f(slotPath());
+    f.setDirectWriteFallback(false);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    if (!f.setPermissions(QFile::ReadOwner | QFile::WriteOwner) || f.write(slot == 0 ? "0\n" : "1\n", 2) != 2) {
+        f.cancelWriting(); return false;
+    }
+    return f.commit();
 }
 void wipe(QByteArray &data) {
     if (!data.isEmpty()) sodium_memzero(data.data(), static_cast<size_t>(data.size()));
@@ -82,7 +106,7 @@ VaultKeyStore::VaultKeyStore(Database *db, QObject *parent)
     });
     queryMce(true); queryMce(false);
 }
-VaultKeyStore::~VaultKeyStore() { wipe(m_blob); FaVault::wipe(m_pendingKey); }
+VaultKeyStore::~VaultKeyStore() { wipe(m_replacement); wipe(m_blob); FaVault::wipe(m_pendingKey); }
 int VaultKeyStore::retrySeconds() const {
     const qint64 left = m_deadline - QDateTime::currentMSecsSinceEpoch();
     return left > 0 ? int(qMin(qint64(60), (left + 999) / 1000)) : 0;
@@ -107,10 +131,16 @@ void VaultKeyStore::finish(const QString &state, const QString &message) {
     m_busy = false;
     FaVault::wipe(m_pendingKey);
     m_hasPendingKey = false;
-    if (m_abandoned || state != QStringLiteral("locked")) wipe(m_blob);
+    if (m_abandoned || (state != QStringLiteral("locked") && state != QStringLiteral("unlocked"))) wipe(m_blob);
     m_state = m_abandoned ? QStringLiteral("idle") : state;
     m_message = m_abandoned ? QString() : message;
     m_abandoned = false;
+    // A previous process may have stopped after switching slots but before
+    // removing the old wrapper. Retry cleanup only after authentication.
+    if (m_state == QStringLiteral("unlocked") && QFileInfo(slotPath()).exists()) {
+        m_busy = true;
+        cleanupInactive(false);
+    }
     emit changed();
 }
 void VaultKeyStore::leave() {
@@ -120,6 +150,12 @@ void VaultKeyStore::leave() {
 void VaultKeyStore::load() {
     if (m_busy || !canEnter() || m_state == QStringLiteral("unlocked")) return;
     wipe(m_blob);
+    if (m_db->resetPending()) {
+        finish(QStringLiteral("resetPending"), tr("A previous reset is incomplete. Finish the reset to continue."));
+        return;
+    }
+    m_slot = readSlot();
+    if (m_slot < 0) { finish(QStringLiteral("error"), tr("Invalid PIN key selector. Nothing was overwritten.")); return; }
     m_abandoned = false;
     m_busy = true;
     m_state = QStringLiteral("idle");
@@ -130,7 +166,7 @@ void VaultKeyStore::load() {
 void VaultKeyStore::readStored(bool verifyWrite) {
     auto *r = new StoredSecretRequest(this);
     r->setManager(&m_manager);
-    r->setIdentifier(keyId());
+    r->setIdentifier(keyId(m_slot));
     r->setUserInteractionMode(SecretManager::SystemInteraction);
     connect(r, &Request::statusChanged, this, [this,r,verifyWrite]() {
         if (r->status() != Request::Finished) return;
@@ -195,7 +231,7 @@ void VaultKeyStore::createPin(const QString &pin, const QString &confirmation) {
     m_message = tr("Storing protected key..."); emit changed();
     auto *r = new StoreSecretRequest(this);
     r->setManager(&m_manager);
-    Secret s(keyId()); s.setType(Secret::TypeBlob); s.setData(m_blob);
+    Secret s(keyId(m_slot)); s.setType(Secret::TypeBlob); s.setData(m_blob);
     r->setSecretStorageType(StoreSecretRequest::StandaloneDeviceLockSecret);
     r->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
     r->setAccessControlMode(SecretManager::OwnerOnlyMode);
@@ -249,6 +285,203 @@ void VaultKeyStore::verifyPin(const QString &pin) {
 }
 
 
+void VaultKeyStore::beginPinChange() {
+    if (!m_db->isOpen() || m_busy) return;
+    if (m_changeDone && m_changeMessage == tr("PIN changed successfully.")) m_changeMessage.clear();
+    m_changeDone = false;
+    // Preserve a cleanup warning until the user actually tries another change.
+    emit changed();
+}
+void VaultKeyStore::changePin(const QString &oldPin, const QString &newPin, const QString &confirmation) {
+    if (!m_db->isOpen() || m_state != QStringLiteral("unlocked") || !canEnter() || m_busy || retrySeconds()) return;
+    m_changeDone = false;
+    if (!validPin(oldPin) || !validPin(newPin) || newPin != confirmation || oldPin == newPin || !validBlob(m_blob)) {
+        m_changeMessage = tr("Enter the current PIN and a different matching new PIN."); emit changed(); return;
+    }
+    const int failures = qMin(6, m_failures + 1);
+    const int delay = qMin(60, 1 << failures);
+    if (!persistAttempts(failures, QDateTime::currentMSecsSinceEpoch() + delay * 1000LL)) {
+        m_changeMessage = tr("Cannot persist PIN attempt limit."); emit changed(); return;
+    }
+    FnpPin::Pepper pepper{};
+    const auto *data = reinterpret_cast<const unsigned char *>(m_blob.constData());
+    std::copy(data + magic.size(), data + magic.size() + pepper.size(), pepper.begin());
+    FnpPin::Bytes wrapped(data + magic.size() + pepper.size(), data + m_blob.size()), raw;
+    QByteArray digits = oldPin.toLatin1();
+    std::string password(digits.constData(), size_t(digits.size()));
+    bool ok = FnpPin::open(password, pepper, wrapped, raw) && raw.size() == FaVault::Key{}.size();
+    sodium_memzero(&password[0], password.size()); wipe(digits);
+    FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
+    FaVault::Key key{};
+    if (ok) { std::copy(raw.begin(), raw.end(), key.begin()); ok = m_db->matchesKey(key); }
+    FaVault::wipe(key);
+    if (!ok) {
+        FnpPin::wipe(raw);
+        const bool persisted = persistAttempts(failures, QDateTime::currentMSecsSinceEpoch() + delay * 1000LL);
+        m_changeMessage = persisted ? tr("Incorrect current PIN.") : tr("Cannot persist PIN attempt limit.");
+        emit changed(); return;
+    }
+    if (!persistAttempts(0, 0)) {
+        FnpPin::wipe(raw); m_changeMessage = tr("Cannot reset PIN attempt limit."); emit changed(); return;
+    }
+    digits = newPin.toLatin1(); password.assign(digits.constData(), size_t(digits.size()));
+    ok = FnpPin::newPepper(pepper) && FnpPin::seal(password, pepper, raw, wrapped);
+    // Check the candidate locally before touching secure storage.
+    FnpPin::Bytes check;
+    if (ok) ok = FnpPin::open(password, pepper, wrapped, check) && check == raw;
+    sodium_memzero(&password[0], password.size()); wipe(digits);
+    FnpPin::wipe(raw); FnpPin::wipe(check);
+    if (!ok) {
+        FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
+        m_changeMessage = tr("Key protection failed. No key stored."); emit changed(); return;
+    }
+    // Create a durable selector even before staging the first rotation.
+    // If interrupted, the next successful unlock can clean the inactive slot.
+    if (readSlot() != m_slot || !writeSlot(m_slot)) {
+        FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
+        m_changeMessage = tr("Cannot save PIN key selector. Current PIN remains valid."); emit changed(); return;
+    }
+    wipe(m_replacement);
+    m_replacement = magic;
+    m_replacement.append(reinterpret_cast<const char *>(pepper.data()), int(pepper.size()));
+    m_replacement.append(reinterpret_cast<const char *>(wrapped.data()), int(wrapped.size()));
+    FnpPin::wipe(pepper); FnpPin::wipe(wrapped);
+    m_busy = true; m_abandoned = false;
+    m_changeMessage = tr("Changing PIN..."); emit changed();
+    // Delete only the INACTIVE slot, never the currently selected wrapper.
+    auto *r = new DeleteSecretRequest(this);
+    r->setManager(&m_manager); r->setIdentifier(keyId(1 - m_slot));
+    r->setUserInteractionMode(SecretManager::SystemInteraction);
+    connect(r, &Request::statusChanged, this, [this,r]() {
+        if (r->status() != Request::Finished) return;
+        const auto result = r->result(); r->deleteLater();
+        if (m_abandoned || !canEnter() || !m_db->isOpen()) { finishChange(tr("PIN change interrupted. Current PIN remains valid.")); return; }
+        if (result.code() != Result::Succeeded && result.errorCode() != Result::InvalidSecretError) {
+            finishChange(errorText(result)); return;
+        }
+        storeReplacement();
+    });
+    r->startRequest();
+}
+void VaultKeyStore::storeReplacement() {
+    auto *r = new StoreSecretRequest(this);
+    r->setManager(&m_manager);
+    Secret s(keyId(1 - m_slot)); s.setType(Secret::TypeBlob); s.setData(m_replacement);
+    r->setSecretStorageType(StoreSecretRequest::StandaloneDeviceLockSecret);
+    r->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
+    r->setAccessControlMode(SecretManager::OwnerOnlyMode);
+    r->setEncryptionPluginName(QStringLiteral("org.sailfishos.secrets.plugin.encryption.openssl"));
+    r->setUserInteractionMode(SecretManager::SystemInteraction); r->setSecret(s);
+    connect(r, &Request::statusChanged, this, [this,r]() {
+        if (r->status() != Request::Finished) return;
+        const auto result = r->result(); r->deleteLater();
+        if (m_abandoned || !canEnter() || !m_db->isOpen()) { finishChange(tr("PIN change interrupted. Current PIN remains valid.")); return; }
+        if (result.code() != Result::Succeeded) { finishChange(errorText(result)); return; }
+        verifyReplacement();
+    });
+    r->startRequest();
+}
+void VaultKeyStore::verifyReplacement() {
+    auto *r = new StoredSecretRequest(this);
+    r->setManager(&m_manager); r->setIdentifier(keyId(1 - m_slot));
+    r->setUserInteractionMode(SecretManager::SystemInteraction);
+    connect(r, &Request::statusChanged, this, [this,r]() {
+        if (r->status() != Request::Finished) return;
+        const auto result = r->result();
+        QByteArray blob = r->secret().data(); r->deleteLater();
+        const bool matches = validBlob(blob) && blob == m_replacement; wipe(blob);
+        if (m_abandoned || !canEnter() || !m_db->isOpen()) { finishChange(tr("PIN change interrupted. Current PIN remains valid.")); return; }
+        if (result.code() != Result::Succeeded) { finishChange(errorText(result)); return; }
+        if (!matches || !writeSlot(1 - m_slot)) { finishChange(tr("PIN change could not be verified or committed. Current PIN remains valid.")); return; }
+        // Commit point. The new slot is authoritative; never revert to the old PIN.
+        m_slot = 1 - m_slot;
+        wipe(m_blob); m_blob = m_replacement; wipe(m_replacement);
+        cleanupInactive(true);
+    });
+    r->startRequest();
+}
+void VaultKeyStore::cleanupInactive(bool changedPin) {
+    auto *r = new DeleteSecretRequest(this);
+    r->setManager(&m_manager); r->setIdentifier(keyId(1 - m_slot));
+    r->setUserInteractionMode(SecretManager::PreventInteraction);
+    connect(r, &Request::statusChanged, this, [this,r,changedPin]() {
+        if (r->status() != Request::Finished) return;
+        const auto result = r->result(); r->deleteLater();
+        const bool ok = result.code() == Result::Succeeded || result.errorCode() == Result::InvalidSecretError;
+        if (!ok) finishChange(tr("The active PIN is valid, but the old protected key could not be removed. Unlock again to retry cleanup."), changedPin);
+        else finishChange(changedPin ? tr("PIN changed successfully.") : QString(), changedPin);
+    });
+    r->startRequest();
+}
+void VaultKeyStore::finishChange(const QString &message, bool done) {
+    wipe(m_replacement);
+    m_busy = false;
+    m_changeDone = done && !m_abandoned && m_db->isOpen();
+    m_changeMessage = !m_abandoned && m_db->isOpen() ? message : QString();
+    m_abandoned = false;
+    emit changed();
+}
+
+void VaultKeyStore::resetVault() {
+    if (m_busy || !canEnter() || m_db->isOpen() ||
+            (m_state != QStringLiteral("locked") && m_state != QStringLiteral("error") &&
+             m_state != QStringLiteral("resetPending"))) return;
+    if (!m_db->beginReset()) {
+        m_message = tr("Cannot record reset intent. No reset was started.");
+        emit changed(); return;
+    }
+    m_busy = true;
+    m_abandoned = false;
+    m_state = QStringLiteral("resetPending");
+    m_message = tr("Deleting protected keys and local accounts...");
+    wipe(m_blob); wipe(m_replacement); FaVault::wipe(m_pendingKey); m_hasPendingKey = false;
+    emit clipboardClearRequested();
+    emit clearPinEntry();
+    emit changed();
+    deleteResetSlot(0);
+}
+void VaultKeyStore::deleteResetSlot(int slot) {
+    auto *r = new DeleteSecretRequest(this);
+    r->setManager(&m_manager); r->setIdentifier(keyId(slot));
+    r->setUserInteractionMode(SecretManager::SystemInteraction);
+    connect(r, &Request::statusChanged, this, [this,r,slot]() {
+        if (r->status() != Request::Finished) return;
+        const auto result = r->result(); r->deleteLater();
+        if (result.code() != Result::Succeeded && result.errorCode() != Result::InvalidSecretError) {
+            finishReset(tr("Reset incomplete. Could not remove a protected key.") + QStringLiteral(" ") + errorText(result), false);
+            return;
+        }
+        // A confirmed reset continues even if a system dialog or device lock
+        // interrupts the UI. No plaintext key is needed for this operation.
+        if (slot == 0) { deleteResetSlot(1); return; }
+        if (!m_db->eraseResetData()) {
+            finishReset(tr("Reset incomplete. Could not remove local account files."), false); return;
+        }
+        const QFileInfo selector(slotPath());
+        if ((selector.exists() || selector.isSymLink()) && !QFile::remove(slotPath())) {
+            finishReset(tr("Reset incomplete. Could not remove the PIN key selector."), false); return;
+        }
+        if (!persistAttempts(0, 0) || !m_db->finishReset()) {
+            finishReset(tr("Reset incomplete. Could not finish resetting security settings."), false); return;
+        }
+        m_slot = 0;
+        finishReset(tr("Vault reset. Create a new PIN, then restore your backup."), true);
+    });
+    r->startRequest();
+}
+void VaultKeyStore::finishReset(const QString &message, bool success) {
+    // Do not call finish(): its abandonment logic is for unlock operations.
+    // Even after a lock or app switch, an explicitly confirmed reset must
+    // retain its pending status until all steps have completed.
+    m_busy = false;
+    m_abandoned = false;
+    m_changeDone = false;
+    m_changeMessage.clear();
+    m_state = success ? QStringLiteral("missing") : QStringLiteral("resetPending");
+    m_message = message;
+    emit changed();
+}
+
 bool VaultKeyStore::deviceBlocked() const {
     return (m_displayKnown && m_screenOff) || (m_tkKnown && m_tkLocked);
 }
@@ -275,10 +508,14 @@ void VaultKeyStore::lockVault() {
     if (!m_db->isOpen()) {
         // In-flight Secrets requests cannot be recalled reliably. Ignore their
         // results and discard our pending plaintext key instead.
-        if (m_busy) { m_abandoned = true; wipe(m_blob); FaVault::wipe(m_pendingKey); m_hasPendingKey = false; }
+        if (m_busy) { m_abandoned = true; wipe(m_replacement); wipe(m_blob); FaVault::wipe(m_pendingKey); m_hasPendingKey = false; }
         else if (m_state == QStringLiteral("locked")) finish(QStringLiteral("idle"), QString());
         return;
     }
+    if (m_busy) m_abandoned = true;
+    wipe(m_replacement);
+    m_changeMessage.clear();
+    m_changeDone = false;
     emit aboutToLock();
     m_db->lock();
     wipe(m_blob);

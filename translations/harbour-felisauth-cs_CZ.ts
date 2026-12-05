@@ -382,6 +382,45 @@
     </message>
 </context>
 <context>
+    <name>ChangePinPage</name>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="32"/>
+        <location filename="../qml/pages/ChangePinPage.qml" line="89"/>
+        <source>Change PIN</source>
+        <translation>Změnit PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="35"/>
+        <source>Change the PIN protecting your vault. Your accounts will remain unchanged.</source>
+        <translation>Změňte PIN chránící trezor. Uložené účty zůstanou beze změny.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="52"/>
+        <source>Current PIN</source>
+        <translation>Současný PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="63"/>
+        <source>New six-digit PIN</source>
+        <translation>Nový šestimístný PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="74"/>
+        <source>Repeat new PIN</source>
+        <translation>Zopakujte nový PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="83"/>
+        <source>Try again in %1 s</source>
+        <translation>Zkuste to znovu za %1 s</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ChangePinPage.qml" line="101"/>
+        <source>Done</source>
+        <translation>Hotovo</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDeletePage</name>
     <message>
         <location filename="../qml/pages/ConfirmDeletePage.qml" line="26"/>
@@ -420,47 +459,47 @@
 <context>
     <name>Database</name>
     <message>
-        <location filename="../src/database.cpp" line="191"/>
+        <location filename="../src/database.cpp" line="225"/>
         <source>Cannot access the vault directory.</source>
         <translation>Nelze získat přístup k adresáři trezoru.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="198"/>
+        <location filename="../src/database.cpp" line="232"/>
         <source>Legacy database has pending journal files. No data was removed.</source>
         <translation>Původní databáze obsahuje nedokončené žurnálové soubory. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="202"/>
+        <location filename="../src/database.cpp" line="236"/>
         <source>Cannot read the legacy database. No data was removed.</source>
         <translation>Původní databázi nelze načíst. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="206"/>
+        <location filename="../src/database.cpp" line="240"/>
         <source>Cannot decrypt or validate the vault. No data was removed.</source>
         <translation>Trezor nelze dešifrovat nebo ověřit. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="210"/>
+        <location filename="../src/database.cpp" line="244"/>
         <source>The vault file is missing. Nothing was overwritten.</source>
         <translation>Soubor trezoru chybí. Nic nebylo přepsáno.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="213"/>
+        <location filename="../src/database.cpp" line="247"/>
         <source>Vault creation or verification failed. No legacy data was removed.</source>
         <translation>Vytvoření nebo ověření trezoru selhalo. Původní data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="217"/>
+        <location filename="../src/database.cpp" line="251"/>
         <source>Legacy database differs from encrypted vault. No data was removed.</source>
         <translation>Původní databáze se liší od šifrovaného trezoru. Žádná data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="221"/>
+        <location filename="../src/database.cpp" line="255"/>
         <source>Cannot secure the vault files. No legacy data was removed.</source>
         <translation>Nelze zabezpečit soubory trezoru. Původní data nebyla odstraněna.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="224"/>
+        <location filename="../src/database.cpp" line="258"/>
         <source>Cannot remove the verified legacy database. Vault remains locked.</source>
         <translation>Ověřenou původní databázi nelze odstranit. Trezor zůstává zamčený.</translation>
     </message>
@@ -691,44 +730,74 @@
 <context>
     <name>PinSetupPage</name>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="44"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="47"/>
         <source>Create a PIN to protect your accounts.</source>
         <translation>Vytvořte PIN pro ochranu svých účtů.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="44"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="47"/>
         <source>Unlock your encrypted vault.</source>
         <translation>Odemkněte šifrovaný trezor.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="64"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="67"/>
         <source>Six-digit PIN</source>
         <translation>Šestimístný PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="74"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="77"/>
         <source>Repeat PIN</source>
         <translation>Zopakujte PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="83"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="86"/>
         <source>Try again in %1 s</source>
         <translation>Zkuste to znovu za %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="89"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="92"/>
         <source>Create PIN</source>
         <translation>Vytvořit PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="89"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="92"/>
         <source>Unlock</source>
         <translation>Odemknout</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PinSetupPage.qml" line="104"/>
+        <location filename="../qml/pages/PinSetupPage.qml" line="107"/>
         <source>Retry</source>
         <translation>Zkusit znovu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="46"/>
+        <source>Vault reset</source>
+        <translation>Reset trezoru</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="116"/>
+        <source>Finish vault reset</source>
+        <translation>Dokončit reset trezoru</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="116"/>
+        <source>Forgot PIN?</source>
+        <translation>Zapomenutý PIN?</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="122"/>
+        <source>All local accounts and their protected keys will be permanently removed. Without an existing backup or other recovery method, you may lose access to your accounts. Exported backup files are not deleted. This action cannot be undone.</source>
+        <translation>Všechny místní účty a jejich chráněné klíče budou trvale odstraněny. Bez existující zálohy nebo jiného způsobu obnovy můžete ztratit přístup ke svým účtům. Exportované zálohy nebudou odstraněny. Tuto akci nelze vrátit.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="129"/>
+        <source>Cancel</source>
+        <translation>Zrušit</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinSetupPage.qml" line="136"/>
+        <source>Delete all accounts</source>
+        <translation>Odstranit všechny účty</translation>
     </message>
 </context>
 <context>
@@ -803,32 +872,32 @@
         <translation>Z–A</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="79"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="95"/>
         <source>Data</source>
         <translation>Data</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="84"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="100"/>
         <source>Export backup</source>
         <translation>Exportovat zálohu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="94"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="110"/>
         <source>Import backup</source>
         <translation>Importovat zálohu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="104"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="120"/>
         <source>Accounts are stored only in this device&apos;s app data directory. Nothing is uploaded anywhere.</source>
         <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="111"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="127"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="116"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="132"/>
         <source>About FelisAuth</source>
         <translation>O aplikaci FelisAuth</translation>
     </message>
@@ -863,69 +932,166 @@
         <translation>5 minut</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="80"/>
+        <source>Change PIN</source>
+        <translation>Změnit PIN</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="72"/>
-        <source>Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds or when locking.</source>
-        <translation>Vypnutí displeje okamžitě zamkne trezor. Zkopírované kódy se ze schránky odstraní po 30 sekundách nebo při zamknutí.</translation>
+        <source>Turning off the screen locks the vault immediately. Copied codes are cleared after 30 seconds, when the phone locks, or when you lock the vault manually.</source>
+        <translation>Vypnutí displeje okamžitě zamkne trezor. Zkopírované kódy se odstraní po 30 sekundách, při zamknutí telefonu nebo při ručním zamknutí trezoru.</translation>
     </message>
 </context>
 <context>
     <name>VaultKeyStore</name>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="126"/>
+        <location filename="../security/vaultkeystore.cpp" line="162"/>
         <source>Reading protected key...</source>
         <translation>Načítání chráněného klíče…</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="143"/>
+        <location filename="../security/vaultkeystore.cpp" line="179"/>
         <source>Stored key is invalid or read-back differs. Nothing will be overwritten.</source>
         <translation>Uložený klíč je neplatný nebo se kontrolní načtení neshoduje. Nic nebude přepsáno.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="147"/>
-        <location filename="../security/vaultkeystore.cpp" line="233"/>
+        <location filename="../security/vaultkeystore.cpp" line="183"/>
+        <location filename="../security/vaultkeystore.cpp" line="269"/>
+        <location filename="../security/vaultkeystore.cpp" line="325"/>
         <source>Cannot reset PIN attempt limit.</source>
         <translation>Nelze obnovit počítadlo pokusů o zadání PINu.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="152"/>
+        <location filename="../security/vaultkeystore.cpp" line="188"/>
         <source>Enter your PIN.</source>
         <translation>Zadejte PIN.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="158"/>
+        <location filename="../security/vaultkeystore.cpp" line="194"/>
         <source>Protected key is missing. Existing vault will not be overwritten.</source>
         <translation>Chráněný klíč chybí. Existující trezor nebude přepsán.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="160"/>
+        <location filename="../security/vaultkeystore.cpp" line="196"/>
         <source>Create your PIN.</source>
         <translation>Vytvořte si PIN.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="171"/>
+        <location filename="../security/vaultkeystore.cpp" line="207"/>
         <source>Enter two matching six-digit PINs.</source>
         <translation>Zadejte dva shodné šestimístné PINy.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="188"/>
+        <location filename="../security/vaultkeystore.cpp" line="224"/>
+        <location filename="../security/vaultkeystore.cpp" line="336"/>
         <source>Key protection failed. No key stored.</source>
         <translation>Ochrana klíče selhala. Klíč nebyl uložen.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="195"/>
+        <location filename="../security/vaultkeystore.cpp" line="231"/>
         <source>Storing protected key...</source>
         <translation>Ukládání chráněného klíče…</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="221"/>
-        <location filename="../security/vaultkeystore.cpp" line="245"/>
+        <location filename="../security/vaultkeystore.cpp" line="257"/>
+        <location filename="../security/vaultkeystore.cpp" line="281"/>
+        <location filename="../security/vaultkeystore.cpp" line="304"/>
+        <location filename="../security/vaultkeystore.cpp" line="321"/>
         <source>Cannot persist PIN attempt limit.</source>
         <translation>Nelze uložit omezení počtu pokusů o zadání PINu.</translation>
     </message>
     <message>
-        <location filename="../security/vaultkeystore.cpp" line="247"/>
+        <location filename="../security/vaultkeystore.cpp" line="283"/>
         <source>Incorrect PIN or damaged protected key.</source>
         <translation>Nesprávný PIN nebo poškozený chráněný klíč.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="158"/>
+        <source>Invalid PIN key selector. Nothing was overwritten.</source>
+        <translation>Neplatný ukazatel klíče PINu. Nic nebylo přepsáno.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="299"/>
+        <source>Enter the current PIN and a different matching new PIN.</source>
+        <translation>Zadejte současný PIN a nový odlišný PIN dvakrát.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="321"/>
+        <source>Incorrect current PIN.</source>
+        <translation>Nesprávný současný PIN.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="342"/>
+        <source>Cannot save PIN key selector. Current PIN remains valid.</source>
+        <translation>Nelze uložit ukazatel klíče PINu. Současný PIN zůstává platný.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="350"/>
+        <source>Changing PIN...</source>
+        <translation>Probíhá změna PINu…</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="358"/>
+        <location filename="../security/vaultkeystore.cpp" line="378"/>
+        <location filename="../security/vaultkeystore.cpp" line="393"/>
+        <source>PIN change interrupted. Current PIN remains valid.</source>
+        <translation>Změna PINu byla přerušena. Současný PIN zůstává platný.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="395"/>
+        <source>PIN change could not be verified or committed. Current PIN remains valid.</source>
+        <translation>Změnu PINu se nepodařilo ověřit nebo uložit. Současný PIN zůstává platný.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="411"/>
+        <source>The active PIN is valid, but the old protected key could not be removed. Unlock again to retry cleanup.</source>
+        <translation>Aktivní PIN je platný, ale starý chráněný klíč nelze odstranit. Pro opakování čištění trezor znovu odemkněte.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="290"/>
+        <location filename="../security/vaultkeystore.cpp" line="412"/>
+        <source>PIN changed successfully.</source>
+        <translation>PIN byl úspěšně změněn.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="154"/>
+        <source>A previous reset is incomplete. Finish the reset to continue.</source>
+        <translation>Předchozí reset nebyl dokončen. Pro pokračování dokončete reset trezoru.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="430"/>
+        <source>Cannot record reset intent. No reset was started.</source>
+        <translation>Nelze zaznamenat požadavek na reset. Reset nebyl zahájen.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="436"/>
+        <source>Deleting protected keys and local accounts...</source>
+        <translation>Odstraňování chráněných klíčů a místních účtů…</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="451"/>
+        <source>Reset incomplete. Could not remove a protected key.</source>
+        <translation>Reset nebyl dokončen. Nelze odstranit chráněný klíč.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="458"/>
+        <source>Reset incomplete. Could not remove local account files.</source>
+        <translation>Reset nebyl dokončen. Nelze odstranit soubory účtů.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="462"/>
+        <source>Reset incomplete. Could not remove the PIN key selector.</source>
+        <translation>Reset nebyl dokončen. Nelze odstranit ukazatel klíče PINu.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="465"/>
+        <source>Reset incomplete. Could not finish resetting security settings.</source>
+        <translation>Reset nebyl dokončen. Nelze dokončit reset nastavení PINu.</translation>
+    </message>
+    <message>
+        <location filename="../security/vaultkeystore.cpp" line="468"/>
+        <source>Vault reset. Create a new PIN, then restore your backup.</source>
+        <translation>Trezor byl resetován. Vytvořte nový PIN a poté obnovte zálohu.</translation>
     </message>
 </context>
 </TS>

@@ -69,6 +69,7 @@ QML_FILES = \
     qml/pages/ScanPage.qml \
     qml/pages/SettingsPage.qml \
     qml/pages/PinSetupPage.qml \
+    qml/pages/ChangePinPage.qml \
     qml/pages/BackupExportPage.qml \
     qml/pages/BackupImportPage.qml \
     qml/pages/AboutPage.qml
