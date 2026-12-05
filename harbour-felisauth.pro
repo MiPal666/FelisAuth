@@ -24,8 +24,8 @@ QT += core gui qml quick sql multimedia dbus
 LIBS += -lcrypto
 CONFIG += link_pkgconfig
 PKGCONFIG += sailfishapp sailfishsecrets
-SOURCES += security/secretsprobe.cpp
-HEADERS += security/secretsprobe.h
+SOURCES += security/vaultkeystore.cpp
+HEADERS += security/vaultkeystore.h
 # Use the same vendored libsodium source release as FelisNextPassw.
 INCLUDEPATH += $$PWD/third_party/libsodium-rpm/src/libsodium/include
 LIBS += $$PWD/third_party/libsodium-rpm/src/libsodium/.libs/libsodium.a -pthread
@@ -68,6 +68,7 @@ QML_FILES = \
     qml/pages/ImportPage.qml \
     qml/pages/ScanPage.qml \
     qml/pages/SettingsPage.qml \
+    qml/pages/PinSetupPage.qml \
     qml/pages/BackupExportPage.qml \
     qml/pages/BackupImportPage.qml \
     qml/pages/AboutPage.qml

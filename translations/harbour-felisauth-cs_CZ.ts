@@ -699,12 +699,12 @@
         <translation>Účty jsou uloženy pouze v datech aplikace na tomto zařízení. Nikam se nic neodesílá.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="116"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="96"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="101"/>
         <source>About FelisAuth</source>
         <translation>O aplikaci FelisAuth</translation>
     </message>

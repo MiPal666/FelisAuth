@@ -84,32 +84,12 @@ Page {
                 wrapMode: Text.WordWrap
             }
 
-            // Development-only: remove after secure-storage integration.
-            SectionHeader { text: "Secrets probe (DEV)" }
-            Label {
-                width: parent.width
-                text: secretsProbe.status
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                color: Theme.secondaryColor
-            }
+            // Development-only entry until the account vault is integrated.
+            SectionHeader { text: "PIN (DEV)" }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Store test blob"
-                enabled: !secretsProbe.busy
-                onClicked: secretsProbe.store()
-            }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "Read test blob"
-                enabled: !secretsProbe.busy
-                onClicked: secretsProbe.read()
-            }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "Delete test blob"
-                enabled: !secretsProbe.busy
-                onClicked: secretsProbe.remove()
+                text: "PIN and protected key"
+                onClicked: pageStack.push(Qt.resolvedUrl("PinSetupPage.qml"))
             }
 
             SectionHeader {
