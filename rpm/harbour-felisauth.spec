@@ -1,7 +1,7 @@
 Name:       harbour-felisauth
 Summary:    TOTP 2FA authenticator for Sailfish OS
-Version: 0.2.0
-Release:    4
+Version: 1.0.0
+Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-only AND ISC AND MIT
 URL:        https://github.com/MiPal666/FelisAuth

@@ -24,6 +24,12 @@
 
 ## Verification
 
-Development included source review and practical on-device QA for PIN creation, unlock, locking, key rotation, reset, import/export/restore and clipboard behavior. The synthetic crypto self-test previously passed all 15 checks on Jolla. The source review of 0.2.0-3 identified import parameter coercion, diagnostics, capture cleanup, buffer cleanup, import bounds and signed Base32 arithmetic as hardening targets. Version 0.2.0-4 addresses these; final target builds and regression tests must be completed before release. This is an internal review, not an independent audit or certification.
+Development included source review and practical on-device QA for PIN creation, unlock, locking, key rotation, reset, import/export/restore and clipboard behavior. The source review of 0.2.0-3 identified import parameter coercion, diagnostics, capture cleanup, buffer cleanup, import bounds and signed Base32 arithmetic as hardening targets. Version 0.2.0-4 addresses these; the maintainer reported all 11 targeted QA checks passing, and the synthetic crypto self-test passed all 15 checks on Jolla. Release 1.0.0-1 carries these code changes forward without further functional changes. This is an internal review, not an independent audit or certification.
 
-Vendored archive: `third_party/libsodium-1.0.22-stable.tar.gz`; SHA-256 of the reviewed local copy: `648073d4c7dc1b174e8aab32b40ae35a2136ef0b6b4ac69f627bd1f84feb4138`. This records the inspected bytes, not independent upstream authenticity verification.
+Vendored archive: `third_party/libsodium-1.0.22-stable.tar.gz`; SHA-256 of the reviewed local copy: `648073d4c7dc1b174e8aab32b40ae35a2136ef0b6b4ac69f627bd1f84feb4138`. The maintainer verified this archive using the original Minisign signature and the upstream public key documented at <https://doc.libsodium.org/installation>. Both signature and comment signature verification succeeded (trusted timestamp: 1795566926).
+
+To repeat the verification, from the repository root:
+
+```sh
+minisign -Vm third_party/libsodium-1.0.22-stable.tar.gz -x third_party/libsodium-1.0.22-stable.tar.gz.minisig -P RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3
+```

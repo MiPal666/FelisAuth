@@ -4,6 +4,15 @@
 
 A native, offline TOTP authenticator for Sailfish OS. FelisAuth is an independently developed fork of [SailAuth](https://github.com/kapitaali/harbour-sailauth) by Teppo Saari (kapitaali).
 
+## Screenshots
+
+<p>
+  <img src="screenshots/accounts.png" alt="Account list with live TOTP codes and countdowns" width="240">
+  <img src="screenshots/settings.png" alt="Security and import/export settings" width="240">
+</p>
+
+Screenshots show demonstration accounts only.
+
 ## Features
 
 - PIN-protected encrypted local vault; mandatory six-digit PIN, automatic and manual locking, PIN change and destructive reset.
