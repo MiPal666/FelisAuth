@@ -164,7 +164,7 @@ int main()
     // Independently generated synthetic v1 fixture: PBKDF2-SHA256 and AES-GCM,
     // with fixed salt/IV only for the test. No production seed or passphrase.
     {
-        const QByteArray legacy = R"json({"format":"harbour-sailauth-backup","version":1,"kdf":{"name":"pbkdf2-hmac-sha256","iterations":200000,"salt":"AAECAwQFBgcICQoLDA0ODw=="},"cipher":{"name":"aes-256-gcm","iv":"EBESExQVFhcYGRob","tag":"h6y7mctT0ku2kB8dMloWUQ=="},"payload":"1purIrPkWPdRmb9Z5YAZhjhC22ghFW2k//7L/0a5t3nsUdO8uDFJ9BmyGjN8KC1bTs5KgkrPzFrmdk3HmblX51049PT82LKTeDKGsG5MiPY5GlzF0q3DE6qDYS3JVMy7Zto/ZT+9AAc="})json";
+        const QByteArray legacy = R"json({"format":"harbour-sailauth-backup","version":1,"kdf":{"name":"pbkdf2-hmac-sha256","iterations":200000,"salt":"AAECAwQFBgcICQoLDA0ODw=="},"cipher":{"name":"aes-256-gcm","iv":"EBESExQVFhcYGRob","tag":"0GmLyhwgcVQmTaMfSXAxzw=="},"payload":"1purIrPkWPdRmb9Z5YAZhjhC22ghFW2k//7L/0a5t3nsUdO8uDFJ9BmyGhN8KC1bTs5KgkrPzFrmdk3HmblX51049PT82LKTeDKGsG5MiPY5GlzF0q3DE6qDYS3JVMy7Zto/ZT+9AAc="})json";
         const QString legacyPath = dir.path() + "/legacy.enc";
         expectBool("legacy fixture written", writeEnvelope(legacyPath, QJsonDocument::fromJson(legacy).object()), true);
         const QVariantMap old = Backup::readBackup(legacyPath, "synthetic-legacy-export", true);

@@ -52,6 +52,12 @@ export APP_VERSION=%{version}-%{release}
 %install
 rm -rf %{buildroot}
 %qmake5_install
+# Installed QML and artwork are public application resources, not vault data.
+# qmake can preserve a restrictive source mode (observed 0600 on the PNG).
+find %{buildroot}%{_datadir}/harbour-felisauth -type d -exec chmod 0755 {} +
+find %{buildroot}%{_datadir}/harbour-felisauth -type f -exec chmod 0644 {} +
+chmod 0644 %{buildroot}%{_datadir}/applications/harbour-felisauth.desktop
+chmod 0644 %{buildroot}%{_datadir}/icons/hicolor/*/apps/harbour-felisauth.png
 # The SDK invokes qmake with QMAKE_STRIP=: (no-op), and the build system's
 # brp-strip only runs `strip -g`, which keeps .symtab — so the shipped binary
 # still reads "not stripped" to file(1) and the Harbour validator. Full-strip
