@@ -1,6 +1,6 @@
 # FelisAuth 1.0.1 maintenance
 Baseline: 1.0.0-1, commit 02f861b6786ec689e626274269ac70dc7fa92ef3.
-Candidate: 1.0.1-0.2, dedicated maintenance branch. Not released. Prior tested candidate: 1.0.1-0.1.
+Release preparation: 1.0.1-1, owner approved 2026-12-15. Final RPM verification and publication pending. Tested candidates: 1.0.1-0.1 and 1.0.1-0.2.
 
 | ID | Source review and change | Remaining verification |
 |---|---|---|
@@ -31,7 +31,7 @@ Tested build: 1.0.1-0.1, commit 592497c542178814421ce8dc033d868c63c3fd32.
 - Owner confirmed encrypted backup outside phone and availability of original RPM (SHA-256 1d17d3f5328ce14267e734b825cc3639fca7500b1c2845de0481dceb93887f1a).
 - Runtime OpenSSL 3.5.7; sailfishsecretsdaemon 0.2.44-1.14.3.jolla. Vendor backport status and upstream archive signature not established by these checks.
 
-Candidate 0.2 adds only login-screen version removal with preserved blank line, plus release metadata and this record. Rebuild and verify before release.
+Candidate 0.2 adds only login-screen version removal with preserved blank line, plus release metadata and this record. Owner confirmed the visual change; Jolla reports 1.0.1-0.2, clean root RPM verification and crypto 18/18. Owner approved release 1.0.1-1 with documented test limitations on 2026-12-15. Final build and verification remain pending. The archive signature was verified during prior development as recorded in SECURITY-NOTES.md; not repeated in this maintenance. The expected archive hash is enforced at build time.
 Not executed: real Secrets isolated-vault PIN rotation, wrong-PIN/restart integration, interrupted Secrets operations, full restore and rollback installation; no safe isolated Secrets identity established. Do not equate synthetic unit tests with these integration tests. No production vault reset or intentional lockout.
 
 ## Test gates
@@ -40,6 +40,6 @@ Not executed: real Secrets isolated-vault PIN rotation, wrong-PIN/restart integr
 3. Inspect RPM version, files, dependencies, licenses, SHA-256 and ELF hardening. Install candidate only after inspection.
 4. Existing-vault unlock and unchanged TOTP, add/edit/delete synthetic account, QR and import/export, PIN retry and lock behavior, 6→12→6 PIN test with rollback-safe six-digit PIN.
 5. Rollback test with six-digit PIN; never downgrade while a longer PIN is active. Restore candidate and recheck. Do not reset the production vault.
-6. Owner approval before final release 1.0.1-1, main, tag or Harpoon publication.
+6. Owner approval obtained; verify final 1.0.1-1 RPM before main, tag and publication.
 
 No automated or target test is marked passed until executed. Local retry state cannot defend against an attacker able to delete/roll back app files as the same user or root. This is maintenance, not a security certification.
