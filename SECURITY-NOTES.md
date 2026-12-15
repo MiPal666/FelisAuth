@@ -10,7 +10,7 @@
 
 ## Transfer formats
 
-- Encrypted `.enc` exports retain the SailAuth v1 envelope identifier for interoperability. They use AES-256-GCM, PBKDF2-HMAC-SHA256 (200,000 iterations for new exports), random salt and IV, and authenticated header fields. Use a strong separate passphrase; the export does not depend on the app PIN or device Secrets store.
+- Encrypted `.enc` exports retain the SailAuth v1 envelope identifier for interoperability. They use AES-256-GCM, PBKDF2-HMAC-SHA256 (600,000 iterations for new exports; the existing v1 reader retains the previous accepted range for interoperability), random salt and IV, and authenticated header fields. Use a strong separate passphrase; the export does not depend on the app PIN or device Secrets store.
 - Plaintext exports and QR codes disclose the actual shared TOTP seeds. Export files are created with owner-only permissions where supported; external tools and destination filesystems may not preserve those protections.
 - Additive import validates supported parameters and skips recognized invalid/unsupported entries and duplicates, reporting counts. Duplicate identity is the normalized shared secret. Full replacement validates the source and commits atomically after explicit confirmation; invalid entries are rejected rather than silently converted. Plain replacement requires OTP URI text, not arbitrary JSON.
 - Supported TOTP: SHA1, six or eight digits, 5–300 seconds. Verify codes independently before migrating; JSON import recognizes common formats but is not a universal parser. The ordinary file import limit is 16 MiB, encrypted envelope import limit 32 MiB, and encrypted vault plaintext limit 16 MiB.

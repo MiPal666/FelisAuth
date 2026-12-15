@@ -12,7 +12,7 @@ class AccountModel;
  * Export of the account list, in two shapes.
  *
  * The encrypted backup stretches a passphrase with PBKDF2-HMAC-SHA256
- * (200k rounds) and seals the accounts JSON with AES-256-GCM, so a wrong
+ * (600k rounds for new exports) and seals the accounts JSON with AES-256-GCM, so a wrong
  * passphrase — or any edit to the file, including its header — fails
  * authentication instead of decrypting to garbage. The header fields
  * (format, version, iterations, salt, IV) are fed in as GCM additional

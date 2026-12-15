@@ -21,7 +21,7 @@
 namespace {
 const char *kFormat = "harbour-sailauth-backup";
 const int kVersion = 1;
-const int kIterations = 200000; // PBKDF2-HMAC-SHA256 rounds (~0.1 s on the phone)
+const int kIterations = 600000; // PBKDF2-HMAC-SHA256 for new exports (legacy counts remain readable)
 const int kKeyBytes = 32;       // AES-256
 const int kSaltBytes = 16;
 const int kIvBytes = 12;        // GCM's standard 96-bit nonce
