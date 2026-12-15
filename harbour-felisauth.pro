@@ -25,7 +25,7 @@ LIBS += -lcrypto
 CONFIG += link_pkgconfig
 PKGCONFIG += sailfishapp sailfishsecrets
 SOURCES += security/vaultkeystore.cpp
-HEADERS += security/vaultkeystore.h
+HEADERS += security/vaultkeystore.h security/pinattempts.h
 # Use the same vendored libsodium source release as FelisNextPassw.
 INCLUDEPATH += $$PWD/third_party/libsodium-rpm/src/libsodium/include
 LIBS += $$PWD/third_party/libsodium-rpm/src/libsodium/.libs/libsodium.a -pthread

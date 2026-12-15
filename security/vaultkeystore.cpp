@@ -1,5 +1,6 @@
 #include "vaultkeystore.h"
 #include "pincrypto.h"
+#include "pinattempts.h"
 #include "vaultcrypto.h"
 #include "../src/database.h"
 #include <Secrets/secret.h>
@@ -74,26 +75,13 @@ QString errorText(const Result &result) {
 
 VaultKeyStore::VaultKeyStore(Database *db, QObject *parent)
     : QObject(parent), m_db(db) {
-    const QString path = attemptsPath();
-    const QFileInfo info(path);
-    if (info.exists() || info.isSymLink()) {
-        if (!info.isFile() || info.isSymLink() || info.size() > 4096) {
-            m_attemptStateValid = false;
-        } else {
-            QSettings attempts(path, QSettings::IniFormat);
-            bool countOk = false, deadlineOk = false;
-            const int failures = attempts.value(QStringLiteral("failures")).toInt(&countOk);
-            const qint64 deadline = attempts.value(QStringLiteral("deadline")).toLongLong(&deadlineOk);
-            m_attemptStateValid = attempts.status() == QSettings::NoError &&
-                    countOk && failures >= 0 && failures <= 6 && deadlineOk && deadline >= 0 &&
-                    ((failures == 0) == (deadline == 0));
-            if (m_attemptStateValid) m_failures = failures;
-        }
-    }
+    const auto state = FaPinAttempts::read(attemptsPath());
+    m_attemptStateValid = state.valid;
+    m_failures = state.failures;
     // A restart never shortens a charged attempt, even if the wall clock changed.
     // Reapply at most 60 seconds; elapsed time in this process is monotonic.
     if (m_failures > 0) {
-        m_retryDelayMs = qMin(60, 1 << m_failures) * 1000;
+        m_retryDelayMs = FaPinAttempts::delaySeconds(m_failures) * 1000;
         m_retryElapsed.start();
     }
     m_timer.setInterval(250);
@@ -126,28 +114,12 @@ VaultKeyStore::VaultKeyStore(Database *db, QObject *parent)
 VaultKeyStore::~VaultKeyStore() { wipe(m_replacement); wipe(m_blob); FaVault::wipe(m_pendingKey); }
 int VaultKeyStore::retrySeconds() const {
     if (!m_retryElapsed.isValid()) return 0;
-    const qint64 left = qint64(m_retryDelayMs) - m_retryElapsed.elapsed();
-    return left > 0 ? int(qMin(qint64(60), (left + 999) / 1000)) : 0;
+    return FaPinAttempts::remainingSeconds(m_retryDelayMs, m_retryElapsed.elapsed());
 }
 bool VaultKeyStore::persistAttempts(int failures, int delaySeconds) {
-    // Preserve the legacy INI format for rollback. The wall-clock deadline is
-    // informational for this version; only the monotonic timer permits retry.
-    const QString path = attemptsPath();
-    const QFileInfo info(path);
-    if (info.isSymLink() || (info.exists() && !info.isFile())) {
-        m_attemptStateValid = false; return false;
-    }
-    const qint64 deadline = delaySeconds ? QDateTime::currentMSecsSinceEpoch() + delaySeconds * 1000LL : 0;
-    const QByteArray data = "[General]\nfailures=" + QByteArray::number(failures) +
-            "\ndeadline=" + QByteArray::number(qMax(qint64(1), deadline)) + "\n";
-    // A successful authentication uses a literal zero deadline.
-    const QByteArray payload = delaySeconds ? data : QByteArray("[General]\nfailures=0\ndeadline=0\n");
-    QSaveFile file(path);
-    file.setDirectWriteFallback(false);
-    if (!file.open(QIODevice::WriteOnly) ||
-            !file.setPermissions(QFile::ReadOwner | QFile::WriteOwner) ||
-            file.write(payload) != payload.size() || !file.commit()) {
-        m_attemptStateValid = false; return false;
+    if (!FaPinAttempts::write(attemptsPath(), failures, delaySeconds)) {
+        m_attemptStateValid = false;
+        return false;
     }
     m_attemptStateValid = true;
     m_failures = failures;
@@ -290,7 +262,7 @@ void VaultKeyStore::verifyPin(const QString &pin) {
     if (m_busy || !m_attemptStateValid || !canEnter() || m_state != QStringLiteral("locked") || retrySeconds() || !validPin(pin) || !validBlob(m_blob)) return;
     // Charge an attempt before decryption, so killing the app cannot skip its delay.
     const int failures = qMin(6, m_failures + 1);
-    const int delay = qMin(60, 1 << failures);
+    const int delay = FaPinAttempts::delaySeconds(failures);
     if (!persistAttempts(failures, delay)) {
         finish(QStringLiteral("error"), tr("Cannot persist PIN attempt limit.")); return;
     }
@@ -338,7 +310,7 @@ void VaultKeyStore::changePin(const QString &oldPin, const QString &newPin, cons
         m_changeMessage = tr("Enter the current PIN and a different matching new PIN."); emit changed(); return;
     }
     const int failures = qMin(6, m_failures + 1);
-    const int delay = qMin(60, 1 << failures);
+    const int delay = FaPinAttempts::delaySeconds(failures);
     if (!persistAttempts(failures, delay)) {
         m_changeMessage = tr("Cannot persist PIN attempt limit."); emit changed(); return;
     }

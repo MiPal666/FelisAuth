@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QByteArray>
-#include <QSettings>
 #include <QTimer>
 #include <QElapsedTimer>
 #include <Qt>
