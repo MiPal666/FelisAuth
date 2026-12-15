@@ -2,6 +2,9 @@
 
 TARGET = harbour-felisauth
 CONFIG += sailfishapp c++11
+# Qt 5.6's relocation requirements call for PIC; link the executable as PIE.
+QMAKE_CXXFLAGS += -fPIC -fstack-protector-strong
+QMAKE_LFLAGS += -pie -Wl,-z,relro,-z,now,-z,noexecstack
 
 # Version shown on the About page: the RPM build exports APP_VERSION (the
 # sfdk/git-tag version) in %build, manual qmake runs may pass it as an

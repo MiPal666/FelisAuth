@@ -788,6 +788,10 @@
 <context>
     <name>PinSetupPage</name>
     <message>
+        <source>Waiting for device lock state. Retry or restart the application if this persists.</source>
+        <translation>Čeká se na stav zámku zařízení. Pokud problém trvá, zkuste to znovu nebo restartujte aplikaci.</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/PinSetupPage.qml" line="46"/>
         <source>Create a PIN to protect your accounts.</source>
         <translation>Vytvořte PIN pro ochranu svých účtů.</translation>

@@ -9,6 +9,7 @@
 #include <QSettings>
 #include <QString>
 #include <QtGlobal>
+#include <QVariant>
 
 // Pure retry-state persistence, separate from Secrets and the live vault.
 // The INI keys are deliberately compatible with FelisAuth 1.0.0.

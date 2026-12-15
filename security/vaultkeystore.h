@@ -17,6 +17,7 @@ class VaultKeyStore : public QObject {
     Q_PROPERTY(QString state READ state NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(bool canEnter READ canEnter NOTIFY changed)
+    Q_PROPERTY(bool monitorReady READ monitorReady NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString changeMessage READ changeMessage NOTIFY changed)
     Q_PROPERTY(bool changeDone READ changeDone NOTIFY changed)

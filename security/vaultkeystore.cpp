@@ -155,7 +155,12 @@ void VaultKeyStore::leave() {
     finish(QStringLiteral("idle"), QString());
 }
 void VaultKeyStore::load() {
-    if (m_busy || !canEnter() || m_state == QStringLiteral("unlocked")) return;
+    if (m_busy || m_state == QStringLiteral("unlocked")) return;
+    if (!monitorReady()) {
+        if (qGuiApp->applicationState() == Qt::ApplicationActive) { queryMce(true); queryMce(false); }
+        return;
+    }
+    if (!canEnter()) return;
     wipe(m_blob);
     if (m_db->resetPending()) {
         finish(QStringLiteral("resetPending"), tr("A previous reset is incomplete. Finish the reset to continue."));
