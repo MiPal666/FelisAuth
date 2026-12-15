@@ -42,7 +42,8 @@ Page {
             spacing: Theme.paddingMedium
             Image { anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(172, parent.width * 0.32); height: width; source: Qt.resolvedUrl("../img/harbour-felisauth.png"); fillMode: Image.PreserveAspectFit; smooth: true }
             Label { width: parent.width; text: "FelisAuth"; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Theme.fontSizeExtraLarge }
-            Label { width: parent.width; text: appVersion; horizontalAlignment: Text.AlignHCenter; color: Theme.secondaryHighlightColor; font.pixelSize: Theme.fontSizeSmall }
+            // Keep one blank line between the app title and the unlock prompt.
+            Label { width: parent.width; text: " "; font.pixelSize: Theme.fontSizeSmall }
             Label { width: parent.width; text: page.creating ? qsTr("Create a PIN to protect your accounts.") : qsTr("Unlock your encrypted vault."); color: Theme.secondaryColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; visible: page.pinReady }
             Label { width: parent.width; text: vaultKeyStore.message; textFormat: Text.PlainText; visible: text.length > 0; color: Theme.highlightColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
             Label { width: parent.width; visible: !vaultKeyStore.monitorReady && !vaultKeyStore.busy; text: qsTr("Waiting for device lock state. Retry or restart the application if this persists."); color: Theme.secondaryColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
