@@ -77,10 +77,9 @@ private:
     QByteArray m_replacement;
     QString m_changeMessage;
     bool m_changeDone = false;
-    bool persistAttempts(int failures, qint64 deadline);
+    bool persistAttempts(int failures, int delaySeconds);
     Database *m_db;
     Sailfish::Secrets::SecretManager m_manager;
-    QSettings m_attempts;
     QTimer m_timer;
     QByteArray m_blob;
     FaVault::Key m_pendingKey{};
@@ -90,6 +89,8 @@ private:
     bool m_busy = false;
     bool m_abandoned = false;
     int m_failures = 0;
-    qint64 m_deadline = 0;
+    QElapsedTimer m_retryElapsed;
+    int m_retryDelayMs = 0;
+    bool m_attemptStateValid = true;
 };
 #endif
