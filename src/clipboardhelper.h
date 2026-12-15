@@ -5,6 +5,7 @@
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QTimer>
+#include <QElapsedTimer>
 
 class ClipboardHelper : public QObject
 {
@@ -19,6 +20,8 @@ public:
 private:
     void forget();
     QTimer m_timer;
+    QElapsedTimer m_copyElapsed;
+    qint64 m_copyWallStart = 0;
     QString m_copied;
     bool m_enabled = false;
     bool m_changing = false;

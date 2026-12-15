@@ -31,6 +31,7 @@
 #include <QImageReader>
 #include <QSize>
 #include <QStandardPaths>
+#include <QRegExp>
 #include <QTimer>
 #include <QVariant>
 
@@ -72,7 +73,7 @@ const int kCaptureMaxEdge = 1920;
 int createFrameFd()
 {
 #ifdef __NR_memfd_create
-    return int(syscall(__NR_memfd_create, "felisauth-frame", 0u));
+    return int(syscall(__NR_memfd_create, "felisauth-frame", 0x0001u /* MFD_CLOEXEC */));
 #else
     return -1;
 #endif
@@ -87,13 +88,26 @@ QString privateScanDirectory()
             ::chmod(QFile::encodeName(dir).constData(), 0700) != 0) return QString();
     return dir;
 }
+bool isOwnedCaptureName(const QString &name)
+{
+    return name == QStringLiteral("scan.jpg") ||
+            QRegExp(QStringLiteral("felisauth-scan-[0-9]+-[0-9]+\\.jpg")).exactMatch(name);
+}
+bool isOwnedCapturePath(const QString &path)
+{
+    const QString dir = privateScanDirectory();
+    const QString name = QFileInfo(path).fileName();
+    return !dir.isEmpty() && isOwnedCaptureName(name) &&
+            path == QDir(dir).filePath(name);
+}
 void sweepCaptures(const QString &dir)
 {
     if (dir.isEmpty()) return;
     QDir cache(dir);
     const auto stale = cache.entryList(QStringList() << QStringLiteral("scan.jpg")
                          << QStringLiteral("felisauth-scan-*.jpg"), QDir::Files | QDir::Hidden);
-    for (const QString &file : stale) cache.remove(file);
+    for (const QString &file : stale)
+        if (isOwnedCaptureName(file)) cache.remove(file);
 }
 
 } // namespace
@@ -173,8 +187,10 @@ void QrFilter::attemptResolution(int attempt)
         // The camera reports no resolutions while it is still starting up
         // (the first attempt right after Camera.onCompleted sees an empty
         // list), so keep asking until it settles.
-        QTimer::singleShot(1500, this, [this, attempt]() {
-            attemptResolution(attempt + 1);
+        const quint64 generation = m_generation;
+        QTimer::singleShot(1500, this, [this, attempt, generation]() {
+            if (m_enabled && generation == m_generation)
+                attemptResolution(attempt + 1);
         });
     } else {
         m_resolutionDone = true;        // give up — the default size works
@@ -220,9 +236,16 @@ bool QrFilter::configureResolution(QObject *capture)
 
 void QrFilter::submitImageFile(const QString &fileName)
 {
+    if (!isOwnedCapturePath(fileName)) return;
     if (!m_enabled || fileName != m_scanFilePath) {
-        // Only remove our own current capture, not arbitrary supplied paths.
-        if (fileName == m_scanFilePath) QFile::remove(fileName);
+        // Late camera callbacks can refer to an already cancelled generation.
+        QFile::remove(fileName);
+        return;
+    }
+    const QFileInfo info(fileName);
+    if (!info.isFile() || info.isSymLink() ||
+            !QFile::setPermissions(fileName, QFile::ReadOwner | QFile::WriteOwner)) {
+        QFile::remove(fileName);
         return;
     }
     QImageReader reader(fileName);
@@ -231,8 +254,8 @@ void QrFilter::submitImageFile(const QString &fileName)
     // Scale during decoding: only the small buffer is allocated, and Qt's
     // JPEG reader can downscale cheaply.
     const QSize size = reader.size();
-    if (size.isValid()
-            && qMax(size.width(), size.height()) > kDecodeMaxEdge) {
+    if (!size.isValid()) { QFile::remove(fileName); return; }
+    if (qMax(size.width(), size.height()) > kDecodeMaxEdge) {
         reader.setScaledSize(size.scaled(kDecodeMaxEdge, kDecodeMaxEdge,
                                          Qt::KeepAspectRatio));
     }
@@ -240,7 +263,7 @@ void QrFilter::submitImageFile(const QString &fileName)
     const QImage image = reader.read();
     QFile::remove(fileName);            // scans must not litter the gallery
 
-    if (image.isNull()) return;
+    if (image.isNull() || qMax(image.width(), image.height()) > kDecodeMaxEdge) return;
 
     submitFrame(image);
 }
@@ -362,7 +385,18 @@ void QrFilter::cancel()
     m_camera.clear(); m_captureGroup.clear();
     if (!m_pixels.isEmpty()) sodium_memzero(m_pixels.data(), size_t(m_pixels.size()));
     m_pixels.clear();
-    if (!m_scanFilePath.isEmpty()) QFile::remove(m_scanFilePath);
+    const QString cancelledPath = m_scanFilePath;
+    m_scanFilePath.clear();
+    if (!cancelledPath.isEmpty() && isOwnedCapturePath(cancelledPath)) {
+        QFile::remove(cancelledPath);
+        // The camera may finish writing after cancellation or page destruction.
+        // These paths are generation-specific, so no active scan is removed.
+        for (int delay : {2000, 10000}) {
+            QTimer::singleShot(delay, this, [cancelledPath]() {
+                if (isOwnedCapturePath(cancelledPath)) QFile::remove(cancelledPath);
+            });
+        }
+    }
     if (m_fd >= 0) { close(m_fd); m_fd = -1; }
     // Pending daemon replies are ignored by generation. The service may
     // still have its own file descriptor and copies.
