@@ -30,6 +30,7 @@ public:
 
     int count() const;
 
+    Q_INVOKABLE QString accountSecretForEdit(int id) const;
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void tick();
     Q_INVOKABLE bool addAccount(const QString &issuer, const QString &name,

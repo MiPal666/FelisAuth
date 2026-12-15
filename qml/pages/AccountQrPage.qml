@@ -11,6 +11,7 @@ Page {
     allowedOrientations: Orientation.Portrait
     function clear() { matrix = []; issuer = ""; accountName = ""; accountId = 0; canvas.visible = false; canvas.requestPaint() }
     Connections { target: vaultKeyStore; onAboutToLock: page.clear() }
+    onStatusChanged: if (status === PageStatus.Deactivating) clear()
     Component.onCompleted: {
         if (vaultKeyStore.state !== "unlocked" || !vaultKeyStore.canEnter) { failed = true; return }
         try { matrix = QR.matrixForAscii(backup.accountUri(accountId)); failed = !matrix.length }

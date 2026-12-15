@@ -22,7 +22,7 @@ Page {
         if (pendingFeedback.length) { toast.show(pendingFeedback, pendingDuration); pendingFeedback = "" }
     }
     onStatusChanged: if (status === PageStatus.Active) displayFeedback()
-    Connections { target: vaultKeyStore; onAboutToLock: { pendingFeedback = ""; toast.clear() } }
+    Connections { target: vaultKeyStore; onAboutToLock: { pendingFeedback = ""; searchField.text = ""; toast.clear() } }
 
 
     Column {
@@ -155,7 +155,7 @@ Page {
                         accountId: model.accountId,
                         issuer: model.issuer,
                         name: model.name,
-                        secret: model.secret,
+                        secret: accountModel.accountSecretForEdit(model.accountId),
                         digits: model.digits,
                         period: model.period
                     })

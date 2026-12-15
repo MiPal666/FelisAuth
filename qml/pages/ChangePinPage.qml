@@ -45,6 +45,7 @@ Dialog {
                 width: parent.width
                 visible: text.length > 0
                 text: vaultKeyStore.changeMessage
+                textFormat: Text.PlainText
                 color: Theme.highlightColor
                 wrapMode: Text.WordWrap
             }

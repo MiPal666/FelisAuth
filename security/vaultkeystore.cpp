@@ -118,8 +118,7 @@ VaultKeyStore::VaultKeyStore(Database *db, QObject *parent)
             [this](const QString &, const QString &, const QString &) {
         ++m_displayGeneration; ++m_tkGeneration;
         m_displayKnown = m_tkKnown = false;
-        emit clipboardClearRequested();
-        if (m_db->isOpen()) lockVault();
+        lockNow();
         queryMce(true); queryMce(false);
     });
     queryMce(true); queryMce(false);
@@ -526,7 +525,7 @@ bool VaultKeyStore::deviceBlocked() const {
     return (m_displayKnown && m_screenOff) || (m_tkKnown && m_tkLocked);
 }
 bool VaultKeyStore::canEnter() const {
-    return qGuiApp->applicationState() == Qt::ApplicationActive && !deviceBlocked();
+    return qGuiApp->applicationState() == Qt::ApplicationActive && monitorReady() && !deviceBlocked();
 }
 bool VaultKeyStore::monitorReady() const {
     return m_displaySubscribed && m_tkSubscribed && m_displayKnown && m_tkKnown;
@@ -603,14 +602,14 @@ void VaultKeyStore::displayChanged(const QString &value) {
     ++m_displayGeneration;
     m_displayKnown = value == "on" || value == "dim" || value == "off";
     m_screenOff = value == "off";
-    if (m_screenOff || (!m_displayKnown && qGuiApp->applicationState() != Qt::ApplicationActive)) lockNow();
+    if (m_screenOff || !m_displayKnown) lockNow();
     emit changed();
 }
 void VaultKeyStore::tkChanged(const QString &value) {
     ++m_tkGeneration;
     m_tkKnown = !value.isEmpty();
     m_tkLocked = m_tkKnown && value != "unlocked" && value != "silent-unlocked";
-    if (m_tkLocked || (!m_tkKnown && qGuiApp->applicationState() != Qt::ApplicationActive)) lockNow();
+    if (m_tkLocked || !m_tkKnown) lockNow();
     emit changed();
 }
 void VaultKeyStore::queryMce(bool display) {
@@ -625,7 +624,7 @@ void VaultKeyStore::queryMce(bool display) {
                 if (display) displayChanged(reply.value()); else tkChanged(reply.value());
             } else {
                 if (display) m_displayKnown = false; else m_tkKnown = false;
-                if (qGuiApp->applicationState() != Qt::ApplicationActive) checkBackground();
+                lockNow();
                 emit changed();
             }
         }

@@ -44,7 +44,7 @@ Page {
             Label { width: parent.width; text: "FelisAuth"; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Theme.fontSizeExtraLarge }
             Label { width: parent.width; text: appVersion; horizontalAlignment: Text.AlignHCenter; color: Theme.secondaryHighlightColor; font.pixelSize: Theme.fontSizeSmall }
             Label { width: parent.width; text: page.creating ? qsTr("Create a PIN to protect your accounts.") : qsTr("Unlock your encrypted vault."); color: Theme.secondaryColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; visible: page.pinReady }
-            Label { width: parent.width; text: vaultKeyStore.message; visible: text.length > 0; color: Theme.highlightColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
+            Label { width: parent.width; text: vaultKeyStore.message; textFormat: Text.PlainText; visible: text.length > 0; color: Theme.highlightColor; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: vaultKeyStore.busy; visible: running }
             TextField {
                 id: pin; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, Theme.itemSizeLarge * 3); visible: page.pinReady; enabled: page.pinReady

@@ -14,6 +14,7 @@ Dialog {
                && (digitsField.text === "6" || digitsField.text === "8") && /^[0-9]+$/.test(periodField.text)
                && Number(periodField.text) >= 5 && Number(periodField.text) <= 300
     function wipe() { issuer = ""; name = ""; secret = ""; issuerField.text = ""; nameField.text = ""; secretField.text = ""; reveal.checked = false; revealTimer.stop() }
+    Component.onCompleted: { secretField.text = form.secret; form.secret = "" }
     QtObject { id: reveal; property bool checked: false }
     Timer { id: revealTimer; interval: 15000; onTriggered: reveal.checked = false }
     Connections { target: vaultKeyStore; onAboutToLock: form.wipe() }
@@ -44,7 +45,6 @@ Dialog {
                     width: parent.width - eye.width
                     label: qsTr("Secret key")
                     placeholderText: qsTr("Base32 encoded secret")
-                    text: form.secret
                     echoMode: reveal.checked ? TextInput.Normal : TextInput.Password
                     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase
                     EnterKey.iconSource: "image://theme/icon-m-enter-next"

@@ -48,12 +48,23 @@ QHash<int, QByteArray> AccountModel::roleNames() const
     roles[IdRole] = "accountId";
     roles[IssuerRole] = "issuer";
     roles[NameRole] = "name";
-    roles[SecretRole] = "secret";
+    // SecretRole is retained for C++ export, not exposed to list delegates.
     roles[DigitsRole] = "digits";
     roles[PeriodRole] = "period";
     roles[CodeRole] = "code";
     roles[RemainingRole] = "remaining";
     return roles;
+}
+
+QString AccountModel::accountSecretForEdit(int id) const
+{
+    if (!m_db->isOpen()) return QString();
+    for (const QVariant &entry : m_accounts) {
+        const QVariantMap account = entry.toMap();
+        if (account.value(QStringLiteral("id")).toInt() == id)
+            return account.value(QStringLiteral("secret")).toString();
+    }
+    return QString();
 }
 
 int AccountModel::count() const
