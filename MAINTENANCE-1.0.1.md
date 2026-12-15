@@ -1,6 +1,6 @@
 # FelisAuth 1.0.1 maintenance
 Baseline: 1.0.0-1, commit 02f861b6786ec689e626274269ac70dc7fa92ef3.
-Candidate: 1.0.1-0.1, dedicated maintenance branch. Not released.
+Candidate: 1.0.1-0.2, dedicated maintenance branch. Not released. Prior tested candidate: 1.0.1-0.1.
 
 | ID | Source review and change | Remaining verification |
 |---|---|---|
@@ -17,6 +17,22 @@ References checked 2026-12-15:
 - https://security-tracker.debian.org/tracker/source-package/libsodium and https://www.suse.com/support/update/announcement/2026/suse-su-202621393-1/ (Ed25519 validation CVE-2025-69277 / CVE-2025-15444 fixed in the relevant 1.0.21 update; FelisAuth uses Argon2id, BLAKE2b and XChaCha20-Poly1305 rather than Ed25519).
 - https://www.openssl-library.org/news/openssl-3.5-notes/ (upstream 3.5.10 is newer than previously observed system 3.5.7; need actual Jolla package version, vendor backports and affected API review. No bundled OpenSSL replacement.)
 - https://sailfishos.org/develop/docs/sailfish-secrets/sailfish-secrets-secretmanager.html/ (available device-lock semantics).
+
+## Executed verification — 2026-12-15
+
+Tested build: 1.0.1-0.1, commit 592497c542178814421ce8dc033d868c63c3fd32.
+- Baseline 1.0.0-1: root RPM verification clean; crypto 15/15. Public QML icon was mode 0600; corrected in candidate.
+- Candidate SHA-256: 066a7c145fe406ecd5d2295afc5350f338c12240ed947e04daa7212ef8bfd6d9.
+- Clean aarch64 build, RPM metadata/digests, public resource modes 0644/0755, unchanged runtime dependencies, ELF PIE/NX/RELRO/NOW/stack protector verified.
+- Qt5 i486: TOTP, importer, encrypted backup (including 200k legacy fixture and new 600k exports), retry state 17/17 passed after SDK build dependencies installed.
+- Jolla: upgrade and installed RPM verification clean; crypto 18/18.
+- Owner confirmed existing PIN/vault/accounts/TOTP, search/details, clipboard timeout, background/device lock, QR display, new encrypted backup, preview of legacy backup without restoring, About icon/version.
+- Owner confirmed synthetic QR capture, save, code generation, edit/delete, cancel and reopen; subsequent cache search for owned scan JPEGs empty.
+- Owner confirmed encrypted backup outside phone and availability of original RPM (SHA-256 1d17d3f5328ce14267e734b825cc3639fca7500b1c2845de0481dceb93887f1a).
+- Runtime OpenSSL 3.5.7; sailfishsecretsdaemon 0.2.44-1.14.3.jolla. Vendor backport status and upstream archive signature not established by these checks.
+
+Candidate 0.2 adds only login-screen version removal with preserved blank line, plus release metadata and this record. Rebuild and verify before release.
+Not executed: real Secrets isolated-vault PIN rotation, wrong-PIN/restart integration, interrupted Secrets operations, full restore and rollback installation; no safe isolated Secrets identity established. Do not equate synthetic unit tests with these integration tests. No production vault reset or intentional lockout.
 
 ## Test gates
 1. Keep a verified encrypted export outside the phone, save the original RPM and its hash. Never share real seeds, PINs, exports or passphrases.
