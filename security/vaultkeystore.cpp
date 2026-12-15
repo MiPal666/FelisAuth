@@ -59,7 +59,7 @@ void wipe(QByteArray &data) {
     data.clear();
 }
 bool validPin(const QString &pin) {
-    if (pin.size() != 6) return false;
+    if (pin.size() < 6 || pin.size() > 12) return false;
     for (QChar c : pin) if (c.unicode() < '0' || c.unicode() > '9') return false;
     return true;
 }
@@ -243,7 +243,7 @@ void VaultKeyStore::readStored(bool verifyWrite) {
 void VaultKeyStore::createPin(const QString &pin, const QString &confirmation) {
     if (m_busy || !canEnter() || m_state != QStringLiteral("missing") || m_db->hasVault()) return;
     if (!validPin(pin) || pin != confirmation) {
-        m_message = tr("Enter two matching six-digit PINs."); emit changed(); return;
+        m_message = tr("Enter two matching PINs (6–12 digits)."); emit changed(); return;
     }
     FaVault::Key key{};
     FnpPin::Pepper pepper{};

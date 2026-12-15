@@ -9,7 +9,7 @@ Dialog {
         oldPin.text = ""; newPin.text = ""; confirmation.text = ""
         oldPin.focus = false; newPin.focus = false; confirmation.focus = false
     }
-    canAccept: oldPin.enabled && /^[0-9]{6}$/.test(oldPin.text) && /^[0-9]{6}$/.test(newPin.text) && newPin.text !== oldPin.text && newPin.text === confirmation.text
+    canAccept: oldPin.enabled && /^[0-9]{6,12}$/.test(oldPin.text) && /^[0-9]{6,12}$/.test(newPin.text) && newPin.text !== oldPin.text && newPin.text === confirmation.text
     onOpened: { vaultKeyStore.beginPinChange(); oldPin.forceActiveFocus(); Qt.inputMethod.show() }
     onDone: {
         if (result === DialogResult.Accepted && canAccept) {
@@ -60,7 +60,7 @@ Dialog {
                 placeholderText: label
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                validator: RegExpValidator { regExp: /[0-9]{0,6}/ }
+                validator: RegExpValidator { regExp: /[0-9]{0,12}/ }
             }
             TextField {
                 id: newPin
@@ -69,11 +69,11 @@ Dialog {
                 width: parent.width
                 visible: !vaultKeyStore.changeDone
                 enabled: oldPin.enabled
-                label: qsTr("New six-digit PIN")
+                label: qsTr("New PIN (6–12 digits)")
                 placeholderText: label
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                validator: RegExpValidator { regExp: /[0-9]{0,6}/ }
+                validator: RegExpValidator { regExp: /[0-9]{0,12}/ }
             }
             TextField {
                 id: confirmation
@@ -86,7 +86,7 @@ Dialog {
                 placeholderText: label
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                validator: RegExpValidator { regExp: /[0-9]{0,6}/ }
+                validator: RegExpValidator { regExp: /[0-9]{0,12}/ }
             }
             Label {
                 width: parent.width

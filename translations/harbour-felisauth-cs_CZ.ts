@@ -415,8 +415,8 @@
     </message>
     <message>
         <location filename="../qml/pages/ChangePinPage.qml" line="72"/>
-        <source>New six-digit PIN</source>
-        <translation>Nový šestimístný PIN</translation>
+        <source>New PIN (6–12 digits)</source>
+        <translation>Nový PIN (6–12 číslic)</translation>
     </message>
     <message>
         <location filename="../qml/pages/ChangePinPage.qml" line="85"/>
@@ -799,8 +799,8 @@
     </message>
     <message>
         <location filename="../qml/pages/PinSetupPage.qml" line="51"/>
-        <source>Six-digit PIN</source>
-        <translation>Šestimístný PIN</translation>
+        <source>PIN (6–12 digits)</source>
+        <translation>PIN (6–12 číslic)</translation>
     </message>
     <message>
         <location filename="../qml/pages/PinSetupPage.qml" line="59"/>
@@ -1024,8 +1024,8 @@
     </message>
     <message>
         <location filename="../security/vaultkeystore.cpp" line="207"/>
-        <source>Enter two matching six-digit PINs.</source>
-        <translation>Zadejte dva shodné šestimístné PINy.</translation>
+        <source>Enter two matching PINs (6–12 digits).</source>
+        <translation>Zadejte dva shodné PINy (6–12 číslic).</translation>
     </message>
     <message>
         <location filename="../security/vaultkeystore.cpp" line="224"/>

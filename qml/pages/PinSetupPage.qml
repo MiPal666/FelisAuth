@@ -15,7 +15,7 @@ Page {
         else if (pinReady && !pin.activeFocus && !confirm.activeFocus && !focusTimer.running) focusTimer.start()
     }
     function submit() {
-        if (!pinReady || !/^[0-9]{6}$/.test(pin.text) || (creating && pin.text !== confirm.text)) return
+        if (!pinReady || !/^[0-9]{6,12}$/.test(pin.text) || (creating && pin.text !== confirm.text)) return
         var a = pin.text; var b = confirm.text; var setup = creating
         clearPin(); Qt.inputMethod.hide()
         if (setup) vaultKeyStore.createPin(a, b); else vaultKeyStore.verifyPin(a)
@@ -48,20 +48,20 @@ Page {
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: vaultKeyStore.busy; visible: running }
             TextField {
                 id: pin; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, Theme.itemSizeLarge * 3); visible: page.pinReady; enabled: page.pinReady
-                label: qsTr("Six-digit PIN"); placeholderText: label; echoMode: TextInput.Password; horizontalAlignment: TextInput.AlignHCenter
+                label: qsTr("PIN (6–12 digits)"); placeholderText: label; echoMode: TextInput.Password; horizontalAlignment: TextInput.AlignHCenter
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                validator: RegExpValidator { regExp: /[0-9]{0,6}/ }
-                EnterKey.enabled: /^[0-9]{6}$/.test(text); EnterKey.iconSource: page.creating ? "image://theme/icon-m-enter-next" : "image://theme/icon-m-enter-accept"
+                validator: RegExpValidator { regExp: /[0-9]{0,12}/ }
+                EnterKey.enabled: /^[0-9]{6,12}$/.test(text); EnterKey.iconSource: page.creating ? "image://theme/icon-m-enter-next" : "image://theme/icon-m-enter-accept"
                 EnterKey.onClicked: if (page.creating) confirm.forceActiveFocus(); else page.submit()
             }
             TextField {
                 id: confirm; anchors.horizontalCenter: parent.horizontalCenter; width: pin.width; visible: page.pinReady && page.creating; enabled: visible
                 label: qsTr("Repeat PIN"); placeholderText: label; echoMode: TextInput.Password; horizontalAlignment: TextInput.AlignHCenter
                 inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                validator: RegExpValidator { regExp: /[0-9]{0,6}/ }
-                EnterKey.enabled: /^[0-9]{6}$/.test(pin.text) && pin.text === text; EnterKey.iconSource: "image://theme/icon-m-enter-accept"; EnterKey.onClicked: page.submit()
+                validator: RegExpValidator { regExp: /[0-9]{0,12}/ }
+                EnterKey.enabled: /^[0-9]{6,12}$/.test(pin.text) && pin.text === text; EnterKey.iconSource: "image://theme/icon-m-enter-accept"; EnterKey.onClicked: page.submit()
             }
-            Label { width: parent.width; visible: page.creating && confirm.text.length === 6 && confirm.text !== pin.text; text: qsTr("PINs do not match"); color: Theme.errorColor; horizontalAlignment: Text.AlignHCenter }
+            Label { width: parent.width; visible: page.creating && confirm.text.length >= 6 && confirm.text !== pin.text; text: qsTr("PINs do not match"); color: Theme.errorColor; horizontalAlignment: Text.AlignHCenter }
             Label { width: parent.width; visible: vaultKeyStore.state === "locked" && vaultKeyStore.retrySeconds > 0; text: qsTr("Try again in %1 s").arg(vaultKeyStore.retrySeconds); color: Theme.secondaryColor; horizontalAlignment: Text.AlignHCenter }
         }
     }

@@ -52,6 +52,14 @@ int vaultSelfTest() {
         check("Wrapped key tamper rejected", !FnpPin::open("123456", pepper, altered, restored));
         FnpPin::wipe(altered);
     }
+    check("PIN length bounds", !FnpPin::validPin("12345") && FnpPin::validPin("123456") &&
+          FnpPin::validPin("012345678901") && !FnpPin::validPin("0123456789012") &&
+          !FnpPin::validPin("12345a"));
+    FnpPin::Bytes longWrapped;
+    const bool longOk = FnpPin::seal("012345678901", pepper, raw, longWrapped);
+    check("12-digit PIN round trip", longOk && FnpPin::open("012345678901", pepper, longWrapped, restored) && restored == raw);
+    check("Truncated long PIN rejected", longOk && !FnpPin::open("012345", pepper, longWrapped, restored) && restored.empty());
+    FnpPin::wipe(longWrapped);
     FaVault::wipe(key); FaVault::wipe(wrong); FaVault::wipe(plain); FaVault::wipe(opened);
     FnpPin::wipe(raw); FnpPin::wipe(wrapped); FnpPin::wipe(restored); FnpPin::wipe(pepper);
     std::printf("Crypto self-test: %s\n", failures ? "FAIL" : "OK");

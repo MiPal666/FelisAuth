@@ -15,7 +15,7 @@ Screenshots show demonstration accounts only.
 
 ## Features
 
-- PIN-protected encrypted local vault; mandatory six-digit PIN, automatic and manual locking, PIN change and destructive reset.
+- PIN-protected encrypted local vault; mandatory 6–12-digit PIN, automatic and manual locking, PIN change and destructive reset.
 - Live one-time codes, per-account countdowns, instant search, sorting and optional copy sound.
 - Manual entry, camera QR scanning with review before saving, and QR export of individual accounts.
 - Import OTP URI text and compatible JSON exports; encrypted SailAuth/FelisAuth files are also supported.
@@ -31,7 +31,7 @@ The development target is SailfishOS-5.1.0.11-aarch64. The app has been exercise
 
 Install an appropriate RPM from [GitHub Releases](https://github.com/MiPal666/FelisAuth/releases) once available, or build from source. For manual installation, transfer the RPM to the phone and run `devel-su -c 'rpm -Uvh /path/to/harbour-felisauth.rpm'` (replace the path with the actual filename).
 
-On first launch, create and confirm a PIN. Open the main pull-down menu to add an account manually, scan a QR code or import accounts. Tap a code to copy it; long-press an account to edit, show its QR code or delete it. Settings provides auto-lock, PIN change, sound and import/export.
+On first launch, create and confirm a PIN (6–12 digits). Existing six-digit PINs remain valid. Before downgrading to 1.0.0, change a longer PIN back to six digits and verify it by locking and unlocking; keep a tested encrypted export. Open the main pull-down menu to add an account manually, scan a QR code or import accounts. Tap a code to copy it; long-press an account to edit, show its QR code or delete it. Settings provides auto-lock, PIN change, sound and import/export.
 
 **Keep an encrypted export of all accounts and save its passphrase independently.** The app PIN is not the export passphrase. If you forget the PIN, reset deletes the local vault; create a new PIN and restore the accounts from an export. Uninstalling alone may retain app data and Sailfish Secrets; use reset before permanent removal if you intend to delete your local vault. Exported files are not removed by reset or uninstall.
 

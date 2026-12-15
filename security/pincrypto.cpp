@@ -17,7 +17,7 @@ using Key = std::array<unsigned char, crypto_aead_xchacha20poly1305_ietf_KEYBYTE
 bool derive(const std::string &pin, const Pepper &pepper, const unsigned char *salt, Key &key) {
     if (!validPin(pin) || sodium_init() < 0) return false;
     unsigned char input[32] = {};
-    // Keyed hash combines device-protected random secret and fixed-length PIN.
+    // Keyed hash combines device-protected random secret and bounded numeric PIN.
     const unsigned char domain[] = "FelisAuth/PIN/v1";
     crypto_generichash_state state;
     if (crypto_generichash_init(&state, pepper.data(), pepper.size(), sizeof input) != 0) return false;
@@ -32,7 +32,7 @@ bool derive(const std::string &pin, const Pepper &pepper, const unsigned char *s
 }
 }
 bool validPin(const std::string &pin) {
-    return pin.size() == 6 && std::all_of(pin.begin(), pin.end(), [](char c){ return c >= '0' && c <= '9'; });
+    return pin.size() >= 6 && pin.size() <= 12 && std::all_of(pin.begin(), pin.end(), [](char c){ return c >= '0' && c <= '9'; });
 }
 void wipe(Bytes &data) { if (!data.empty()) sodium_memzero(data.data(), data.size()); data.clear(); }
 void wipe(Pepper &data) { sodium_memzero(data.data(), data.size()); }
