@@ -25,6 +25,12 @@ Screenshots show demonstration accounts only.
 
 Supported TOTP parameters: HMAC-SHA1, 6 or 8 digits, periods from 5 to 300 seconds. HOTP, Steam and SHA256/SHA512 TOTP are not supported. Other authenticator formats may contain unsupported entries; check import results and verify codes before switching authenticators.
 
+## Install via Harpoon
+
+Open [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), choose **Scan QR code** and scan the code below to add the application and receive future updates from GitHub Releases. Alternatively, add the [repository URL](https://github.com/MiPal666/FelisAuth) manually.
+
+<img src="docs/harpoon-qr.svg" alt="Harpoon QR code for FelisAuth" width="222">
+
 ## Installation and use
 
 The development target is SailfishOS-5.1.0.11-aarch64. The app has been exercised on Jolla Phone 2026 (SFOS 5.2). Other architectures and OS versions have not been verified for this fork.
